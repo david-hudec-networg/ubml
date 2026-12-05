@@ -15,6 +15,7 @@ import { parse as parseYaml } from 'yaml';
 import { 
   type DocumentType,
   detectDocumentType,
+  isValidId,
 } from '../../metadata.js';
 import { INDENT, header, subheader, dim, highlight, success } from '../formatters/text';
 import { findProposedElements } from '../../semantic-validator.js';
@@ -449,6 +450,76 @@ function showActors(dir: string): void {
   }
 }
 
+/**
+ * The elements carrying a tag, with what names each.
+ *
+ * Reads the parsed content rather than the schema, as findProposedElements does, so every
+ * element type that carries tags is found - insights and sources as well as the actors,
+ * processes, steps and entities the views draw - and a step is found under its process.
+ * An element is what an id names: a link carries tags too, but has no id.
+ */
+function findTagged(content: unknown, tag: string): { id: string; label: string }[] {
+  const found: { id: string; label: string }[] = [];
+
+  const walk = (value: unknown, key?: string): void => {
+    if (!value || typeof value !== 'object') return;
+    if (Array.isArray(value)) {
+      for (const item of value) walk(item);
+      return;
+    }
+    const obj = value as Record<string, unknown>;
+    if (key && isValidId(key) && Array.isArray(obj.tags) && obj.tags.includes(tag)) {
+      const label = obj.name ?? obj.text;
+      found.push({ id: key, label: typeof label === 'string' ? label.replace(/\s+/g, ' ').trim() : '' });
+    }
+    for (const [childKey, child] of Object.entries(obj)) walk(child, childKey);
+  };
+
+  walk(content);
+  return found;
+}
+
+/**
+ * The UBML documents under a directory, found as scanWorkspace finds them.
+ */
+function ubmlFiles(dir: string): string[] {
+  let entries;
+  try {
+    entries = readdirSync(dir, { withFileTypes: true });
+  } catch {
+    return []; // unreadable directory
+  }
+  return entries.flatMap((entry) => {
+    const path = resolve(dir, entry.name);
+    if (entry.isDirectory()) return entry.name.startsWith('.') ? [] : ubmlFiles(path);
+    return entry.isFile() && entry.name.endsWith('.ubml.yaml') && detectDocumentType(entry.name) ? [path] : [];
+  });
+}
+
+/**
+ * Show every element carrying a tag, whatever its type, in id order.
+ */
+function showTagged(dir: string, tag: string): void {
+  const found = ubmlFiles(dir).flatMap((path) => {
+    try {
+      return findTagged(parseYaml(readFileSync(path, 'utf8')), tag);
+    } catch {
+      return []; // a file that will not parse is already reported by validate
+    }
+  });
+  found.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+
+  console.log();
+  for (const { id, label } of found) console.log(`${highlight(id)} ${label}`.trimEnd());
+  if (found.length === 0) {
+    console.log(`No element is tagged ${tag}.`);
+  } else {
+    console.log();
+    console.log(dim(`${found.length} element${found.length === 1 ? '' : 's'} tagged ${tag}`));
+  }
+  console.log();
+}
+
 // =============================================================================
 // Command Definition
 // =============================================================================
@@ -463,6 +534,7 @@ export function showCommand(): Command {
     .description('Visualize workspace contents')
     .argument('[view]', 'View type: summary (default), tree, processes, actors')
     .option('-d, --dir <directory>', 'Workspace directory', '.')
+    .option('--tag <tag>', 'List every element carrying this tag, of any type')
     .addHelpText('after', `
 Examples:
   ${chalk.dim('# Show workspace summary')}
@@ -477,13 +549,22 @@ Examples:
   ${chalk.dim('# List all actors')}
   ubml show actors
 
+  ${chalk.dim('# List everything tagged billing, whatever it is')}
+  ubml show --tag billing
+
 Views:
   summary     Overview of files and element counts (default)
   tree        Hierarchical view of all elements
   processes   List processes with step counts
   actors      List actors grouped by type
+
+Tags:
+  --tag lists every element carrying the tag - insights, sources, actors,
+  processes, steps, entities and the rest - by id, with its name or text.
+  The match is exact and --tag takes no view. Links carry tags too but have
+  no id, so they are not listed.
 `)
-    .action((view: string | undefined, options: { dir: string }) => {
+    .action((view: string | undefined, options: { dir: string; tag?: string }) => {
       const viewType = view?.toLowerCase() || 'summary';
       const dir = resolve(options.dir);
 
@@ -496,6 +577,15 @@ Views:
       } catch {
         console.error(chalk.red(`Directory not found: ${dir}`));
         process.exit(1);
+      }
+
+      if (options.tag !== undefined) {
+        if (view) {
+          console.error(chalk.red('--tag lists elements of every type, so it takes no view.'));
+          process.exit(1);
+        }
+        showTagged(dir, options.tag);
+        return;
       }
 
       switch (viewType) {
