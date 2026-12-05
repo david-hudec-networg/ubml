@@ -258,6 +258,7 @@ export function relatedCommand(): Command {
         'Only earlier sources are offered: a lower SR id, the order they were gained, never an earlier date.',
         'A pair already joined by related or supersedes, either way round, is left out.',
         '--done writes linksChecked onto the source, and ubml next stops listing it.',
+        'Working through many sources at once: ubml help backfill.',
         '',
         'Examples:',
         '  ubml related SR00003              every insight citing SR00003, against earlier sources',

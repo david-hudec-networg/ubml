@@ -187,6 +187,61 @@ describe('CLI Help Command', () => {
     });
   });
 
+  describe('help backfill', () => {
+    const topic = (): string => runUbml('help backfill').stdout;
+    const flat = (): string => topic().replace(/\s+/g, ' ');
+
+    it('is listed with the other topics', () => {
+      expect(runUbml('help').stdout).toMatch(/backfill\s+- Link insights across many sources/);
+      expect(runUbml('help --help').stdout).toMatch(/^ +backfill +Link insights across many sources$/m);
+    });
+
+    it('says why: each extraction run reads only its own source', () => {
+      const result = runUbml('help backfill');
+
+      expect(result.exitCode).toBe(0);
+      expect(result.stdout).toContain('Extraction runs may go in parallel, but each reads only its own source.');
+    });
+
+    it('gives the steps in order: merge, next, related per source in gained order, link, --done', () => {
+      const out = topic();
+      const steps = [
+        'Merge them all before comparing',
+        'ubml next',
+        'Take the sources in the order they were gained',
+        'ubml related SR00002 ',
+        'related: [IN00007]',
+        'supersedes: IN00007',
+        'ubml related SR00002 --done',
+      ];
+      const at = steps.map((step) => out.indexOf(step));
+
+      expect(at.every((i) => i >= 0)).toBe(true);
+      expect(at).toEqual([...at].sort((a, b) => a - b));
+    });
+
+    it('says the order is the SR id, never the date, each source compared only with the ones before it', () => {
+      expect(flat()).toContain('That is the SR id, lowest first, never the date. Each source is compared only with the ones before it, ' +
+        'so every pair comes up once, when the later source is checked.');
+    });
+
+    it('says a source added later is compared with everything there, so older ones need no second pass', () => {
+      expect(flat()).toContain('It takes the next SR id, because the id is the order.');
+      expect(flat()).toContain('it is compared with every insight already there, so the older sources never need a second pass.');
+    });
+
+    it('says a re-swept source reaches only earlier sources, and how to reach the later ones too', () => {
+      expect(flat()).toContain('A re-sweep that adds insights to a source already checked');
+      expect(flat()).toContain('Remove its linksChecked and run it again. Its new insights are compared only with those of earlier sources.');
+      expect(flat()).toContain('To compare them with later sources too, remove linksChecked from each later source and run those again in SR order: ' +
+        'their pairs with the sources before them come up again.');
+    });
+
+    it('is pointed to from ubml related --help', () => {
+      expect(runUbml('related --help').stdout).toContain('ubml help backfill');
+    });
+  });
+
   describe('help for invalid topic', () => {
     it('should show error for unknown topic', () => {
       const result = runUbml('help unknown-topic');

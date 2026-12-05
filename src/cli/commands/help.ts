@@ -83,6 +83,7 @@ const TOPICS: Record<string, () => void> = {
   duration: showDurationFormats,
   raci: showRaciHelp,
   workflow: showWorkflow,
+  backfill: showBackfill,
   
   // VS Code
   vscode: showVscodeHelp,
@@ -440,6 +441,63 @@ function showWorkflow(): void {
   console.log();
 }
 
+function showBackfill(): void {
+  // A command or YAML line with its note in a column of its own, as the other topics do by hand.
+  const line = (indent: string, text: string, note: string, width: number): void =>
+    console.log(indent + code(text) + dim(`${' '.repeat(width - text.length)}# ${note}`));
+
+  console.log();
+  console.log(header('Linking Insights Across Many Sources'));
+  console.log(dim('─'.repeat(60)));
+  console.log();
+  console.log('Extraction runs may go in parallel, but each reads only its own source.');
+  console.log('An insight that repeats, contradicts or settles one from another source');
+  console.log('gets no link, and nothing says the comparison was never made.');
+  console.log();
+
+  console.log(subheader('1. Extract and merge every source first'));
+  console.log(INDENT + 'Run the extractions side by side, one per source.');
+  console.log(INDENT + 'Merge them all before comparing, so every insight is in the workspace.');
+  console.log();
+
+  console.log(subheader('2. See what is left'));
+  line(INDENT, 'ubml next', 'sources not yet checked, lowest SR id first', 29);
+  console.log();
+
+  console.log(subheader('3. Take the sources in the order they were gained'));
+  console.log(INDENT + 'That is the SR id, lowest first, never the date. Each source is compared');
+  console.log(INDENT + 'only with the ones before it, so every pair comes up once, when the');
+  console.log(INDENT + 'later source is checked.');
+  line(INDENT, 'ubml related SR00002', 'per insight, the likeliest from earlier sources', 29);
+  console.log(INDENT + 'Read each pair and link what is real:');
+  line(INDENT + INDENT, 'related: [IN00007]', 'on either: a repeat or a contradiction', 21);
+  line(INDENT + INDENT, 'supersedes: IN00007', 'on the newer: the claim it settles; retire that one', 21);
+  console.log(INDENT + 'A candidate is a place to look, ranked by wording alone. Leave the rest.');
+  console.log();
+
+  console.log(subheader('4. Record the check'));
+  line(INDENT, 'ubml related SR00002 --done', 'sets linksChecked on the source to today', 29);
+  console.log();
+
+  console.log(subheader('A source added later'));
+  console.log(INDENT + 'It takes the next SR id, because the id is the order. Take steps 3 and 4');
+  console.log(INDENT + 'for it: it is compared with every insight already there, so the older');
+  console.log(INDENT + 'sources never need a second pass.');
+  console.log();
+
+  console.log(subheader('A re-sweep that adds insights to a source already checked'));
+  console.log(INDENT + 'Remove its linksChecked and run it again. Its new insights are compared');
+  console.log(INDENT + 'only with those of earlier sources. To compare them with later sources');
+  console.log(INDENT + 'too, remove linksChecked from each later source and run those again in');
+  console.log(INDENT + 'SR order: their pairs with the sources before them come up again.');
+  console.log();
+
+  console.log(dim('─'.repeat(60)));
+  console.log(dim('A linked pair is not offered again; a checked source is not listed by ubml next.'));
+  console.log(dim('More: ubml related --help'));
+  console.log();
+}
+
 function showVscodeHelp(): void {
   console.log();
   console.log(header('VS Code Integration'));
@@ -539,6 +597,7 @@ Topics:
   ids          ID pattern reference
   duration     Duration format guide
   raci         RACI matrix explained
+  backfill     Link insights across many sources
   vscode       VS Code integration
 `)
     .action((topic?: string) => {
