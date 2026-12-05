@@ -30,6 +30,7 @@ import { helpCommand } from './commands/help';
 import { syntaxCommand, idsCommand, enumsCommand, nextidCommand, syncidsCommand } from './commands/ref';
 import { walkCommand } from './commands/walk';
 import { importCommand } from './commands/import';
+import { relatedCommand } from './commands/related';
 import { nextCommand } from './commands/next';
 
 /**
@@ -74,6 +75,7 @@ ${chalk.dim('Documentation: https://ubml.talxis.com/docs')}
   program.addCommand(enumsCommand());     // Enum values
   program.addCommand(walkCommand());      // Stakeholder review bookkeeping
   program.addCommand(importCommand());    // Transcript to the text a source cites
+  program.addCommand(relatedCommand());   // Insights that may link across sources
   program.addCommand(nextidCommand());    // Next available ID
   program.addCommand(syncidsCommand());   // Sync ID stats from files
 

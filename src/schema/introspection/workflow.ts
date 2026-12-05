@@ -105,6 +105,13 @@ export function getHelpTopics(): HelpTopic[] {
       type: 'static',
     },
     {
+      name: 'backfill',
+      description: 'Link insights across many sources',
+      category: 'getting-started',
+      order: 4,
+      type: 'static',
+    },
+    {
       name: 'ids',
       description: 'ID pattern reference',
       category: 'reference',
