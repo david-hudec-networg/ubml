@@ -27,6 +27,8 @@ interface Claim {
   text: string;
   source: string | null;
   status: string;
+  /** Every id named in `related` or `supersedes`. */
+  links: string[];
 }
 
 interface Loaded {
@@ -38,6 +40,9 @@ interface Loaded {
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
+
+const strings = (value: unknown): string[] =>
+  Array.isArray(value) ? value.filter((v): v is string => typeof v === 'string') : [];
 
 const digits = (id: string): number => Number(id.replace(/\D/g, ''));
 
@@ -85,6 +90,7 @@ function load(dir: string): Loaded {
             text: typeof body.text === 'string' ? body.text : '',
             source: typeof body.source === 'string' ? body.source : null,
             status: typeof body.status === 'string' ? body.status : 'proposed',
+            links: [...strings(body.related), ...strings([body.supersedes])],
           });
         }
       }
@@ -115,9 +121,12 @@ interface Block {
   }>;
 }
 
-/** For each target (an index into `claims`): the likeliest insights of earlier sources. */
+const pair = (a: string, b: string): string => (a < b ? `${a}|${b}` : `${b}|${a}`);
+
+/** For each target (an index into `claims`): the likeliest insights of earlier sources not yet linked to it. */
 function compare({ claims, dates }: Loaded, targets: number[], limit: number, min: number): Block[] {
   const index = buildIndex(claims.map((c) => c.text));
+  const linked = new Set(claims.flatMap((c) => c.links.map((other) => pair(c.id, other))));
   const dateOf = (source: string | null): string | null => (source ? dates.get(source) ?? null : null);
 
   return targets.flatMap((at) => {
@@ -125,7 +134,8 @@ function compare({ claims, dates }: Loaded, targets: number[], limit: number, mi
     const own = gained(target.source);
     if (own === null) return [];
     const earlier = gainedBefore(own);
-    const candidates = rank(index, at, (doc) => earlier(claims[doc]), min)
+    const keep = (doc: number): boolean => earlier(claims[doc]) && !linked.has(pair(target.id, claims[doc].id));
+    const candidates = rank(index, at, keep, min)
       .slice(0, limit)
       .map(({ doc, score }) => ({
         id: claims[doc].id,
@@ -143,6 +153,9 @@ function compare({ claims, dates }: Loaded, targets: number[], limit: number, mi
 
 interface Options {
   dir: string;
+  limit: string;
+  min: string;
+  json?: boolean;
 }
 
 const cut = (text: string, width: number): string => {
@@ -155,13 +168,26 @@ const count = (n: number, noun: string): string => `${n} ${noun}${n === 1 ? '' :
 
 function run(arg: string, options: Options): void {
   const id = arg.toUpperCase();
-  if (!/^SR\d{5,}$/.test(id)) fail(`Give a source such as SR00001, not ${arg}.`);
+  const limit = Number(options.limit);
+  const min = Number(options.min);
+  if (!Number.isInteger(limit) || limit < 1) fail('--limit takes a whole number, 1 or more.');
+  if (!(min >= 0 && min <= 1)) fail('--min takes a score from 0 to 1.');
+  const isSource = /^SR\d{5,}$/.test(id);
+  if (!isSource && !/^IN\d{5,}$/.test(id)) {
+    fail(`Give a source such as SR00001 or an insight such as IN00001, not ${arg}.`);
+  }
 
   const loaded = load(options.dir);
-  const targets = loaded.claims.flatMap((c, at) => (c.source === id ? [at] : []));
-  if (!targets.length && !loaded.dates.has(id)) fail(`No source ${id} in this workspace.`);
+  const targets = loaded.claims.flatMap((c, at) => ((isSource ? c.source === id : c.id === id) ? [at] : []));
+  if (!targets.length && !(isSource && loaded.dates.has(id))) {
+    fail(`No ${isSource ? 'source' : 'insight'} ${id} in this workspace.`);
+  }
 
-  const blocks = compare(loaded, targets, 5, 0.35);
+  const blocks = compare(loaded, targets, limit, min);
+  if (options.json) {
+    console.log(JSON.stringify(blocks, null, 2));
+    return;
+  }
   for (const block of blocks) {
     console.log(`${block.insight}  ${where(block.source, block.date)}  ${cut(block.text, 110)}`);
     for (const c of block.candidates) {
@@ -172,33 +198,45 @@ function run(arg: string, options: Options): void {
   }
 
   const total = blocks.reduce((n, b) => n + b.candidates.length, 0);
-  const done = `ubml related ${id} --done`;
+  const done = isSource ? `ubml related ${id} --done` : '';
   const link = 'Link real repeats or contradictions with related and settled ones with supersedes';
+  const origin = isSource ? id : loaded.claims[targets[0]]?.source ?? null;
+  const own = gained(origin);
   if (!targets.length) {
     console.log(`${id} is cited by no insight, so there is nothing to compare.`);
-  } else if (!loaded.claims.some(gainedBefore(digits(id)))) {
-    console.log(`No source gained before ${id} has an insight, so there is nothing to compare its insights with. Run ${done} to record the check.`);
+  } else if (own === null) {
+    console.log(`${id} cites no source, so there is no earlier source to compare it with.`);
+  } else if (!loaded.claims.some(gainedBefore(own))) {
+    console.log(`No source gained before ${origin} has an insight, so there is nothing to compare ` +
+      `${isSource ? 'its insights' : id} with.` + (isSource ? ` Run ${done} to record the check.` : ''));
   } else if (!total) {
-    console.log(`No candidate scores 0.35 or above across ${count(targets.length, 'insight')}. Run ${done} to record the check.`);
+    console.log(`No candidate scores ${min} or above across ${count(targets.length, 'insight')}.` +
+      (isSource ? ` Run ${done} to record the check.` : ''));
   } else {
-    console.log(`${count(total, 'candidate')} across ${count(blocks.length, 'insight')} (${targets.length} checked). ${link}, then run ${done}.`);
+    console.log(`${count(total, 'candidate')} across ${count(blocks.length, 'insight')} (${targets.length} checked). ` +
+      (isSource ? `${link}, then run ${done}.` : `${link}.`));
   }
 }
 
 export function relatedCommand(): Command {
   return new Command('related')
     .description('Insights from earlier sources that may repeat, contradict or settle one')
-    .argument('<id>', 'SR##### for every insight citing that source')
+    .argument('<id>', 'SR##### for every insight citing that source, IN##### for one insight')
     .option('-d, --dir <path>', 'Workspace directory', '.')
+    .option('--limit <n>', 'Candidates to show per insight', '5')
+    .option('--min <score>', 'Lowest similarity to show, from 0 to 1', '0.35')
+    .option('--json', 'Print JSON instead of text')
     .addHelpText(
       'after',
       [
         '',
         'Ranked by wording alone (character trigrams, TF-IDF, cosine).',
         'Only earlier sources are offered: a lower SR id, the order they were gained, never an earlier date.',
+        'A pair already joined by related or supersedes, either way round, is left out.',
         '',
         'Examples:',
         '  ubml related SR00003              every insight citing SR00003, against earlier sources',
+        '  ubml related IN00012 --min 0.5    one insight, only the closer ones',
       ].join('\n'),
     )
     .action((id: string, options: Options) => run(id, options));
