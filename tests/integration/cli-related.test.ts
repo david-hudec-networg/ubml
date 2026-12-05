@@ -7,9 +7,10 @@
 
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { spawnSync } from 'child_process';
-import { mkdtempSync, rmSync, writeFileSync } from 'fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'fs';
 import { tmpdir } from 'os';
 import { join, resolve } from 'path';
+import { parse } from 'yaml';
 import { SCHEMA_VERSION } from '../../src/constants.js';
 
 const bin = resolve(process.cwd(), 'dist', 'cli.js');
@@ -245,5 +246,96 @@ describe('ubml related', () => {
     }
     writeFileSync(join(dir, 'broken.insights.ubml.yaml'), 'insights: [unclosed\n  - nope: : :\n');
     expect(ubml('SR00002').stderr).toContain('Cannot read broken.insights.ubml.yaml');
+  });
+
+  describe('--done', () => {
+    // Awkward on purpose: comments, a blank line, a nested list and a trailing comment,
+    // all of which a parse-and-reserialise would quietly rewrite.
+    const SOURCES = [
+      `ubml: "${SCHEMA_VERSION}"`,
+      '',
+      '# who and when',
+      'sources:',
+      '  SR00001:   # the kickoff',
+      '    name: Kickoff workshop',
+      '    date: "2025-02-10"',
+      '    participants:',
+      '      - AC00001',
+      '      - "Marie (external)"',
+      '',
+      '  SR00002:',
+      '    name: Finance interview',
+      '    date: "2025-03-02"   # a Sunday',
+      '',
+    ].join('\n');
+    const file = (): string => join(dir, 'sources.ubml.yaml');
+    const day = (): string => {
+      const now = new Date();
+      return [now.getFullYear(), now.getMonth() + 1, now.getDate()].map((n, i) => String(n).padStart(i ? 2 : 4, '0')).join('-');
+    };
+
+    beforeEach(() => {
+      workspace(...standard());
+      writeFileSync(file(), SOURCES);
+    });
+
+    it('writes linksChecked, quoted, onto that source and changes nothing else in the file', () => {
+      const before = day();
+      ubml('SR00001', '--done');
+      const after = day();
+      const written = readFileSync(file(), 'utf8');
+
+      const added = written.split('\n').filter((line) => !SOURCES.split('\n').includes(line));
+      expect(added).toHaveLength(1);
+      expect(added[0]).toMatch(/^ {4}linksChecked: "\d{4}-\d{2}-\d{2}"$/);
+      expect([before, after]).toContain(added[0].match(/\d{4}-\d{2}-\d{2}/)?.[0]);
+      // After the last line of SR00001's own block, below its nested list, and before SR00002.
+      expect(written).toContain('      - "Marie (external)"\n    linksChecked: "');
+      expect(written.indexOf('linksChecked')).toBeLessThan(written.indexOf('SR00002:'));
+      expect(written.split('\n').filter((line) => !line.includes('linksChecked'))).toEqual(SOURCES.split('\n'));
+      const read = parse(written) as { sources: Record<string, Record<string, unknown>> };
+      expect(read.sources.SR00002).toEqual((parse(SOURCES) as typeof read).sources.SR00002);
+    });
+
+    it('says what it wrote, and a second run replaces the date rather than adding another', () => {
+      writeFileSync(file(), SOURCES.replace('    name: Kickoff workshop\n', '    name: Kickoff workshop\n    linksChecked: "2020-01-01"   # by hand\n'));
+
+      const ran = ubml('SR00001', '--done');
+
+      expect(ran.status).toBe(0);
+      expect(ran.stdout).toMatch(/^SR00001 → linksChecked \d{4}-\d{2}-\d{2}\n/);
+      const written = readFileSync(file(), 'utf8');
+      expect(written.match(/linksChecked/g)).toHaveLength(1);
+      expect(written).toMatch(/\n {4}linksChecked: "\d{4}-\d{2}-\d{2}"   # by hand\n/);
+      expect(written).not.toContain('2020-01-01');
+    });
+
+    it('is an error on an insight, which belongs to a source, and names the source to give', () => {
+      const ran = ubml('IN00003', '--done');
+
+      expect(ran.status).toBe(1);
+      expect(ran.stderr).toContain('--done marks a whole source as checked, so it takes an SR id, not IN00003.');
+      expect(ran.stderr).toContain('ubml related SR00002 --done');
+      expect(readFileSync(file(), 'utf8')).toBe(SOURCES);
+    });
+
+    it('is an error for a source no sources document defines, and writes nothing', () => {
+      const ran = ubml('SR00003', '--done');
+
+      expect(ran.status).toBe(1);
+      expect(ran.stderr).toContain('No sources document defines SR00003');
+      expect(readFileSync(file(), 'utf8')).toBe(SOURCES);
+    });
+
+    it('says why, and writes nothing, for a source written in a form it does not edit', () => {
+      const flow = `ubml: "${SCHEMA_VERSION}"\nsources:\n  SR00001: { name: Kickoff workshop }\n`;
+      writeFileSync(file(), flow);
+
+      const ran = ubml('SR00001', '--done');
+
+      expect(ran.status).toBe(1);
+      expect(ran.stderr).toContain('Nothing was written.');
+      expect(readFileSync(file(), 'utf8')).toBe(flow);
+    });
   });
 });

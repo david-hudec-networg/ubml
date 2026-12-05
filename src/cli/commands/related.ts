@@ -21,6 +21,8 @@ import chalk from 'chalk';
 import { parse as parseYaml } from 'yaml';
 import { detectDocumentType } from '../../metadata.js';
 import { buildIndex, rank } from '../../utils/similarity.js';
+import { dim, highlight } from '../formatters/text';
+import { setStatus } from './walk';
 
 interface Claim {
   id: string;
@@ -34,8 +36,8 @@ interface Claim {
 interface Loaded {
   /** Every insight, in id order. */
   claims: Claim[];
-  /** Each source's date, by source id. */
-  dates: Map<string, string | null>;
+  /** Each source's date and the sources document defining it, by source id. */
+  sources: Map<string, { date: string | null; file: string }>;
 }
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -64,7 +66,7 @@ function fail(message: string): never {
 function load(dir: string): Loaded {
   const root = resolve(dir);
   const claims: Claim[] = [];
-  const dates = new Map<string, string | null>();
+  const sources: Loaded['sources'] = new Map();
 
   const scan = (folder: string): void => {
     for (const entry of readdirSync(folder, { withFileTypes: true })) {
@@ -83,7 +85,7 @@ function load(dir: string): Loaded {
       for (const [id, value] of Object.entries(section)) {
         const body = isRecord(value) ? value : {};
         if (type === 'sources') {
-          dates.set(id, typeof body.date === 'string' ? body.date : null);
+          sources.set(id, { date: typeof body.date === 'string' ? body.date : null, file: path });
         } else {
           claims.push({
             id,
@@ -103,7 +105,7 @@ function load(dir: string): Loaded {
     fail(`Cannot read ${dir}: ${(error as Error).message}`);
   }
   claims.sort((a, b) => digits(a.id) - digits(b.id) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
-  return { claims, dates };
+  return { claims, sources };
 }
 
 interface Block {
@@ -124,10 +126,10 @@ interface Block {
 const pair = (a: string, b: string): string => (a < b ? `${a}|${b}` : `${b}|${a}`);
 
 /** For each target (an index into `claims`): the likeliest insights of earlier sources not yet linked to it. */
-function compare({ claims, dates }: Loaded, targets: number[], limit: number, min: number): Block[] {
+function compare({ claims, sources }: Loaded, targets: number[], limit: number, min: number): Block[] {
   const index = buildIndex(claims.map((c) => c.text));
   const linked = new Set(claims.flatMap((c) => c.links.map((other) => pair(c.id, other))));
-  const dateOf = (source: string | null): string | null => (source ? dates.get(source) ?? null : null);
+  const dateOf = (source: string | null): string | null => (source ? sources.get(source)?.date ?? null : null);
 
   return targets.flatMap((at) => {
     const target = claims[at];
@@ -156,6 +158,7 @@ interface Options {
   limit: string;
   min: string;
   json?: boolean;
+  done?: boolean;
 }
 
 const cut = (text: string, width: number): string => {
@@ -165,6 +168,25 @@ const cut = (text: string, width: number): string => {
 const where = (source: string | null, date: string | null): string =>
   source ? `${source} ${date ?? 'undated'}` : 'no source';
 const count = (n: number, noun: string): string => `${n} ${noun}${n === 1 ? '' : 's'}`;
+
+/** Record in the sources document that `id`'s insights have been checked against those of every source gained before it. */
+function markChecked(id: string, { claims, sources }: Loaded): void {
+  if (!id.startsWith('SR')) {
+    const source = claims.find((c) => c.id === id)?.source;
+    fail(`--done marks a whole source as checked, so it takes an SR id, not ${id}.` +
+      (source ? ` ${id} cites ${source}: ubml related ${source} --done` : ''));
+  }
+  const origin = sources.get(id);
+  if (!origin) fail(`No sources document defines ${id}, so there is nowhere to record the check.`);
+
+  const now = new Date();
+  const today = [now.getFullYear(), now.getMonth() + 1, now.getDate()]
+    .map((part, i) => String(part).padStart(i ? 2 : 4, '0')).join('-');
+  const refused = setStatus(origin.file, id, today, 'linksChecked');
+  if (refused) fail(`${refused} Nothing was written.`);
+  console.log(`${highlight(id)} ${dim('→')} linksChecked ${today}`);
+  console.log(dim('  ubml next lists the sources still to check'));
+}
 
 function run(arg: string, options: Options): void {
   const id = arg.toUpperCase();
@@ -178,8 +200,9 @@ function run(arg: string, options: Options): void {
   }
 
   const loaded = load(options.dir);
+  if (options.done) return markChecked(id, loaded);
   const targets = loaded.claims.flatMap((c, at) => ((isSource ? c.source === id : c.id === id) ? [at] : []));
-  if (!targets.length && !(isSource && loaded.dates.has(id))) {
+  if (!targets.length && !(isSource && loaded.sources.has(id))) {
     fail(`No ${isSource ? 'source' : 'insight'} ${id} in this workspace.`);
   }
 
@@ -226,6 +249,7 @@ export function relatedCommand(): Command {
     .option('--limit <n>', 'Candidates to show per insight', '5')
     .option('--min <score>', 'Lowest similarity to show, from 0 to 1', '0.35')
     .option('--json', 'Print JSON instead of text')
+    .option('--done', "Record that a source's insights have been checked: sets its linksChecked to today")
     .addHelpText(
       'after',
       [
@@ -233,10 +257,12 @@ export function relatedCommand(): Command {
         'Ranked by wording alone (character trigrams, TF-IDF, cosine).',
         'Only earlier sources are offered: a lower SR id, the order they were gained, never an earlier date.',
         'A pair already joined by related or supersedes, either way round, is left out.',
+        '--done writes linksChecked onto the source, and ubml next stops listing it.',
         '',
         'Examples:',
         '  ubml related SR00003              every insight citing SR00003, against earlier sources',
         '  ubml related IN00012 --min 0.5    one insight, only the closer ones',
+        '  ubml related SR00003 --done       once its links are settled',
       ].join('\n'),
     )
     .action((id: string, options: Options) => run(id, options));

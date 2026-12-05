@@ -22,9 +22,19 @@ interface Claim {
   tags: string[];
   related: string[];
   answeredBy?: string;
+  source?: string;
+}
+
+interface Origin {
+  id: string;
+  name: string;
+  date?: string;
+  /** Whether `linksChecked` says its insights were compared with those of every source gained before it. */
+  checked: boolean;
 }
 
 const ID = /^[A-Z]{2,3}\d{5}$/;
+const digits = (id: string): number => Number(id.replace(/\D/g, '')) || 0;
 
 function strings(value: unknown): string[] {
   return Array.isArray(value) ? value.filter((v): v is string => typeof v === 'string') : [];
@@ -53,8 +63,9 @@ function countUnreviewed(
   return found;
 }
 
-function load(dir: string): { claims: Claim[]; others: unknown[] } {
+function load(dir: string): { claims: Claim[]; sources: Origin[]; others: unknown[] } {
   const claims: Claim[] = [];
+  const sources: Origin[] = [];
   const others: unknown[] = [];
 
   const scan = (current: string): void => {
@@ -94,6 +105,19 @@ function load(dir: string): { claims: Claim[]; others: unknown[] } {
             tags: strings(body.tags),
             related: strings(body.related),
             answeredBy: typeof answeredBy === 'string' ? answeredBy : undefined,
+            source: typeof body.source === 'string' ? body.source : undefined,
+          });
+        }
+      }
+
+      if (doc.sources && typeof doc.sources === 'object') {
+        for (const [id, value] of Object.entries(doc.sources as Record<string, unknown>)) {
+          const body = (value ?? {}) as Record<string, unknown>;
+          sources.push({
+            id,
+            name: String(body.name ?? id),
+            date: typeof body.date === 'string' ? body.date : undefined,
+            checked: Boolean(body.linksChecked),
           });
         }
       }
@@ -103,7 +127,7 @@ function load(dir: string): { claims: Claim[]; others: unknown[] } {
   };
 
   scan(dir);
-  return { claims, others };
+  return { claims, sources, others };
 }
 
 /**
@@ -171,7 +195,7 @@ function wrap(body: string, width: number, indent: string): string[] {
 }
 
 function run(scope: string[], options: { dir: string; with?: string }): void {
-  const { claims, others } = load(options.dir);
+  const { claims, sources, others } = load(options.dir);
   const tagged = (tags: string[]): boolean =>
     scope.length === 0 || tags.some((t) => scope.includes(t));
 
@@ -189,6 +213,16 @@ function run(scope: string[], options: { dir: string; with?: string }): void {
       g.some((c) => (c.answeredBy ?? '').toLowerCase().includes(needle)),
     );
   }
+
+  // What no answerer owes: sources whose insights were never compared with those
+  // of the sources gained before them, lowest SR id first, the order a backfill is
+  // worked in. The id is the order, never the date.
+  const cited = new Set(claims.filter((c) => tagged(c.tags)).map((c) => c.source));
+  const unchecked = options.with
+    ? []
+    : sources
+        .filter((s) => !s.checked && cited.has(s.id))
+        .sort((a, b) => digits(a.id) - digits(b.id) || a.id.localeCompare(b.id));
 
   groups.sort(
     (a, b) =>
@@ -223,6 +257,18 @@ function run(scope: string[], options: { dir: string; with?: string }): void {
     console.log();
   }
 
+  if (unchecked.length) {
+    console.log(`  ${unchecked.length} source${unchecked.length === 1 ? '' : 's'} not yet checked for links to earlier sources`);
+    console.log();
+    for (const source of unchecked) {
+      for (const line of wrap(`${source.id} ${source.date ?? 'undated'} ${source.name}`, 70, '  ')) {
+        console.log(`  ${line}`);
+      }
+      console.log(dim(`    ubml related ${source.id}`));
+      console.log();
+    }
+  }
+
   if (unreviewed > 0) {
     console.log(
       `${unreviewed} not yet reviewed, so this is incomplete. Run ${highlight('ubml walk next')} first.`,
@@ -242,6 +288,7 @@ export function nextCommand(): Command {
       [
         '',
         'Who answers a claim is read from its custom.answeredBy; it is never inferred.',
+        'Sources with no linksChecked are listed, lowest SR id first, with the ubml related command that checks them.',
         '',
         'Examples:',
         '  ubml next                      everything outstanding in the workspace',

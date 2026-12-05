@@ -594,10 +594,11 @@ function doNext(options: { dir: string }): void {
  *
  * Statuses always are. A reviewer's name is whatever they are called, and one
  * containing a colon or leading punctuation would otherwise end the document's
- * day.
+ * day. A date is quoted on request, as every date in a workspace is, so a reader
+ * that takes a bare one for a timestamp still gets the string.
  */
-function yamlScalar(value: string): string {
-  const plain = /^[A-Za-z0-9][A-Za-z0-9 ._'\u00C0-\u024F-]*$/.test(value) && parseYaml(value) === value;
+function yamlScalar(value: string, quoted = false): string {
+  const plain = !quoted && /^[A-Za-z0-9][A-Za-z0-9 ._'\u00C0-\u024F-]*$/.test(value) && parseYaml(value) === value;
   return plain ? value : JSON.stringify(value);
 }
 
@@ -667,20 +668,22 @@ function writeIfHolds(
 }
 
 /**
- * Set one field of the claim or element an id names - a claim's `status` or
- * `reviewedBy`, an element's `reviewStatus` - rewriting its line in place or
- * adding the line where the field is absent, or say why not and write nothing.
+ * Set one field of the claim, element or source an id names - a claim's `status`
+ * or `reviewedBy`, an element's `reviewStatus`, a source's `linksChecked` -
+ * rewriting its line in place or adding the line where the field is absent, or
+ * say why not and write nothing.
  *
  * A surgical text edit, not a parse-and-reserialise: the workspace's comments,
  * quoting and line breaks are content, and round-tripping them through the
  * serializer would rewrite a file the reviewer is reading.
  */
-function setStatus(
+export function setStatus(
   file: string,
   id: string,
   status: string,
-  field: 'status' | 'reviewStatus' | 'reviewedBy' | 'answeredBy' = 'status',
+  field: 'status' | 'reviewStatus' | 'reviewedBy' | 'answeredBy' | 'linksChecked' = 'status',
 ): string | undefined {
+  const scalar = yamlScalar(status, field === 'linksChecked');
   const original = readFileSync(file, 'utf8');
   const eol = original.includes('\r\n') ? '\r\n' : '\n';
   const src = original.split(/\r?\n/);
@@ -727,7 +730,7 @@ function setStatus(
       continue;
     }
     if (runsOn(src, i)) return `${id}'s ${field} runs on past its own line. Set it by hand.`;
-    src[i] = `${m[1]}${m[2] || ' '}${yamlScalar(status)}${m[3]}`;
+    src[i] = `${m[1]}${m[2] || ' '}${scalar}${m[3]}`;
     return writeIfHolds(file, original, src.join(eol), id, field, status);
   }
 
@@ -737,7 +740,7 @@ function setStatus(
   // leave the flag working solely where it had been used before.
   if (fieldDepth === -1 || blockEnd === -1) return `Found ${id} but could not locate its ${field} line.`;
   const at = after === -1 ? blockEnd : after;
-  src.splice(at + 1, 0, `${' '.repeat(fieldDepth)}${field}: ${yamlScalar(status)}`);
+  src.splice(at + 1, 0, `${' '.repeat(fieldDepth)}${field}: ${scalar}`);
   return writeIfHolds(file, original, src.join(eol), id, field, status);
 }
 
