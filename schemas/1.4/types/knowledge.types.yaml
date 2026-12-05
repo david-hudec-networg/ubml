@@ -58,6 +58,7 @@ $defs:
           tags: [budget, constraints, Q1-planning]
           file: "./transcripts/2026-01-15-cfo-interview.md"
           url: "https://sharepoint.com/recordings/cfo-interview.mp4"
+          linksChecked: "2026-01-20"
     type: object
     additionalProperties: false
     required: [name]
@@ -130,6 +131,11 @@ $defs:
       notes:
         description: "Additional notes about this source."
         type: string
+      
+      linksChecked:
+        description: "Date this source's insights were checked against the insights of every source gained before it for repeated, contradicting or settled claims (`ubml related <SR> --done`). Absent means not checked yet."
+        type: string
+        format: date
       
       custom:
         description: "User-defined custom fields."
