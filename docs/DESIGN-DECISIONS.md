@@ -1954,9 +1954,8 @@ rules are written into the glossary schema's descriptions, where
   rest is guidance the descriptions give.
 - The rules for the glossary as a whole are on the document's and `terms`
   descriptions, which `ubml schema glossary` and `ubml help glossary` print. The
-  texts on `term`, `definition` and `aliases` are read in an editor:
-  `ubml schema glossary --properties` lists a document's sections, and a term's
-  fields are written inline in the document schema, not as a type of their own.
+  texts on `term`, `definition` and `aliases` are on the `Term` type, which
+  `ubml schema glossary --properties` and `ubml syntax term` list.
 - The claims about a word are derived, as in DD-015: they are the insights whose
   `about` names the term.
 

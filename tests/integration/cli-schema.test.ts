@@ -15,10 +15,11 @@ import { DOCUMENT_TYPES } from '../../src/metadata.js';
 import { documentSchemas, typeSchemas } from '../../src/generated/bundled.js';
 import { ubml } from './printed-commands.js';
 
-type Schema = { description?: string; properties?: Record<string, Schema> };
+type Schema = { description?: string; required?: string[]; properties?: Record<string, Schema> };
 
 const documents = documentSchemas as unknown as Record<string, Schema>;
 const insight = (typeSchemas.knowledge as unknown as { $defs: Record<string, Schema> }).$defs.Insight.properties!;
+const term = (typeSchemas.knowledge as unknown as { $defs: Record<string, Schema> }).$defs.Term;
 
 /** The non-blank lines of a description, as they should be printed. */
 const written = (description: string | undefined): string[] =>
@@ -74,10 +75,29 @@ describe('descriptions printed whole', () => {
       },
     );
 
-    it('prints every line of the description of a property of the document, where the document holds the elements itself', () => {
+    it('lists the fields of a term as the keyed section of another document lists its own', () => {
       const output = ubml(['schema', 'glossary', '--properties'], dir).output;
 
-      expect(missing(output, documents.glossary.properties!.terms.description, '      ')).toEqual([]);
+      expect(output).toMatch(/^ {2}terms \(TM###\)$/m);
+      for (const name of Object.keys(term.properties!)) {
+        const mark = term.required!.includes(name) ? '\\*' : ' ';
+        expect(output, `${name} is listed`).toMatch(new RegExp(`^ {4}${mark}${name}\\s+<`, 'm'));
+      }
+      expect(output).not.toContain('not element-based');
+    });
+
+    it('prints every line of the description of a term field, indented under its name', () => {
+      const output = ubml(['schema', 'glossary', '--properties'], dir).output;
+
+      expect(written(term.properties!.translations.description).length).toBeGreaterThan(1);
+      expect(missing(output, term.properties!.translations.description, '      ')).toEqual([]);
+    });
+
+    it('prints every line of the description of a property of the document, where the document has no keyed elements', () => {
+      const output = ubml(['schema', 'links', '--properties'], dir).output;
+
+      expect(written(documents.links.properties!.links.description).length).toBeGreaterThan(1);
+      expect(missing(output, documents.links.properties!.links.description, '      ')).toEqual([]);
     });
 
     it('sets a description of several lines off from what follows it, and leaves one line as compact as it was', () => {

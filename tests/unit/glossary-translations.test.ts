@@ -9,7 +9,7 @@
 
 import { describe, it, expect } from 'vitest';
 import { SCHEMA_VERSION } from '../../src/constants.js';
-import { documentSchemas } from '../../src/generated/bundled.js';
+import { typeSchemas } from '../../src/generated/bundled.js';
 import { parse, validate, createValidator } from '../../src/index.js';
 
 const validator = createValidator();
@@ -101,13 +101,8 @@ describe('as described in the schema', () => {
   const flat = (text: string) => text.replace(/\s+/g, ' ');
 
   type Property = { description: string };
-  const term = Object.values(
-    (
-      documentSchemas.glossary as {
-        properties: { terms: { patternProperties: Record<string, { properties: Record<string, Property> }> } };
-      }
-    ).properties.terms.patternProperties,
-  )[0].properties;
+  const term = (typeSchemas.knowledge as unknown as { $defs: { Term: { properties: Record<string, Property> } } }).$defs
+    .Term.properties;
 
   it('puts a sentence of its own on the first line, which `ubml add` prints', () => {
     for (const name of ['aliases', 'translations']) {

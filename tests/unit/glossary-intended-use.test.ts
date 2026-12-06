@@ -10,19 +10,18 @@
 
 import { describe, it, expect } from 'vitest';
 import { SCHEMA_VERSION } from '../../src/constants.js';
-import { documentSchemas } from '../../src/generated/bundled.js';
+import { documentSchemas, typeSchemas } from '../../src/generated/bundled.js';
 import { parse, createValidator } from '../../src/index.js';
 import { validateWorkspaceStructure } from '../../src/semantic-validator.js';
 
 type Schema = {
   description: string;
   properties?: Record<string, Schema>;
-  patternProperties?: Record<string, Schema>;
 };
 
 const glossary = documentSchemas.glossary as unknown as Schema;
 const terms = glossary.properties!.terms;
-const term = Object.values(terms.patternProperties!)[0].properties!;
+const term = (typeSchemas.knowledge as unknown as { $defs: { Term: Schema } }).$defs.Term.properties!;
 
 /** A description on one line, so a phrase is found wherever the schema wraps it. */
 const flat = (text: string) => text.replace(/\s+/g, ' ').trim();
