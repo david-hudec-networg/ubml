@@ -50,3 +50,33 @@ describe('the status of an insight says where conflicting accounts go', () => {
     expect(status).toContain("'deferred' is an answer, not the absence of one");
   });
 });
+
+describe('a system actor is a black box', () => {
+  const property = (type: string, definition: string, name: string) =>
+    flat(
+      (typeSchemas[type] as unknown as { $defs: Record<string, { properties: Record<string, { description: string }> }> })
+        .$defs[definition].properties[name].description,
+    );
+
+  it('Actor.type: an application treated as a black box, with no application architecture and no data objects', () => {
+    const description = property('actor', 'Actor', 'type');
+
+    expect(description).toContain('A system actor is an application treated as a black box.');
+    expect(description).toContain('UBML models no application architecture (components, interfaces, integrations between systems)');
+    expect(description).toContain('no data objects (how an entity is stored or represented in a system)');
+  });
+
+  it('Entity.system: the system is named, not modelled, and how the entity is stored there is not either', () => {
+    const description = property('entity', 'Entity', 'system');
+
+    expect(description).toContain('The system is named, not modelled: a system actor is a black box');
+    expect(description).toContain('how the entity is stored or represented there (a data object) is not modelled.');
+  });
+
+  it('keeps what Entity.system said of its use and its examples', () => {
+    const description = property('entity', 'Entity', 'system');
+
+    expect(description).toContain('Used for data lineage and integration planning.');
+    expect(description).toContain('"SAP ERP", "Salesforce CRM"');
+  });
+});

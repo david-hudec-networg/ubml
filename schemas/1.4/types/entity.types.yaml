@@ -253,6 +253,10 @@ $defs:
         description: |
           System or application where this entity is mastered.
           Used for data lineage and integration planning.
+
+          The system is named, not modelled: a system actor is a black box, and
+          how the entity is stored or represented there (a data object) is not
+          modelled.
           
           Example: "SAP ERP", "Salesforce CRM"
         type: string
