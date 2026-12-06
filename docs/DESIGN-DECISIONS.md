@@ -1706,3 +1706,70 @@ process's own, steps of a child process do not.
 | **P3.1** Nesting for Ownership | A use case cannot exist without its process, so it is nested in it |
 | **P6.3** Consistent Naming Across Schema | `actor`, as in every other field that holds one |
 | **P10.5** New Primitives Require Projection Mapping | BPMN, ArchiMate and UML mappings added with the element |
+
+---
+
+## DD-015: An Insight May Be About a Glossary Term
+
+**Status**: Accepted
+
+### Context
+
+An insight's `about` names what the claim concerns: actors, entities and
+processes. A glossary term has an id of its own (`TM#####`) and was not among
+them.
+
+Some claims are about a word rather than a thing. "Planners say 'site' for a
+customer's delivery address; the warehouse says it for a depot." The word is
+what the claim is about, and each group's meaning is an element it could name.
+With `about` limited to three kinds, the claim could name the two entities and
+not the word. Read from the entities it looked like a claim about two unrelated
+things, and read from the glossary the term had nothing said about it, so
+nobody looking at the word could find what people had said about it.
+
+### Decision
+
+`about` also accepts a term reference (`TM#####`), beside the actor, entity and
+process references.
+
+A claim about how people use a word names the term and, with it, the element
+they actually mean:
+
+```yaml
+IN00007:
+  text: "Planners say 'site' for a customer's delivery address; the warehouse says it for a depot"
+  about: [TM00004, EN00002, EN00005]
+```
+
+`ubml validate` resolves a term reference as it resolves the others: a term no
+glossary defines is an undefined reference, and an error.
+
+### Alternatives Rejected
+
+| Alternative | Why Rejected |
+|-------------|--------------|
+| A separate field for the term, such as `aboutTerm` | Two fields for one relationship, what the claim concerns. A reader has to look in both and every tool has to merge them. Violates P9.1. |
+| A list of claims on the term | Restates what the insights already say. The claims about a term are the insights whose `about` names it, found by reading them. Violates P1.3. |
+| Naming the word in the claim's text only | A string cannot be traced, validated or queried, and renaming the term leaves every claim naming the old word. Violates P1.5. |
+| A second term for each group's use of the word | Puts into the glossary a meaning the model may not keep. What people say about a word is evidence, and evidence lives in the knowledge layer. |
+
+### Consequences
+
+- A workspace written before this validates unchanged: `about` still takes what
+  it took.
+- No validation code changes. `about` was already read as a reference field, so
+  an id in it was resolved wherever it pointed; the schema was the only thing
+  refusing a term.
+- A claim that names a term counts as a reference to it, so `ubml/unused-id`
+  no longer lists a term that has claims against it.
+- The claims about a term are derived, never stored on the term: they are the
+  insights whose `about` names it.
+
+### Principles Applied
+
+| Principle | How Applied |
+|-----------|-------------|
+| **P1.5** Typed References for Modeled Concepts | A glossary term is a modeled concept with an id of its own, so a claim about it uses the typed reference |
+| **P2.2** Uniform Reference Syntax | `TermRef` is the reference type `relatedTerms` already uses, defined once and reused |
+| **P8.1** Reference Integrity | A term no glossary defines is a dangling reference, and an error |
+| **P12.4** Layered Truth | What people say about a word stays in the knowledge layer and points at the glossary, which holds the definition |

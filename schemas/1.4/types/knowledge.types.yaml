@@ -298,13 +298,22 @@ $defs:
       about:
         description: |
           What or who this insight is about.
-          References to actors, entities, or processes.
+          References to actors, entities, processes, or glossary terms.
+
+          Name a glossary term when the claim is about how people use a word,
+          together with the element they actually mean by it.
+
+          Example: "Planners say 'site' for a customer's delivery address,
+          the warehouse says it for a depot" is about the word and about each
+          thing it is used for:
+            about: [TM00004, EN00002, EN00005]
         type: array
         items:
           oneOf:
             - $ref: "../defs/refs.defs.yaml#/$defs/ActorRef"
             - $ref: "../defs/refs.defs.yaml#/$defs/EntityRef"
             - $ref: "../defs/refs.defs.yaml#/$defs/ProcessRef"
+            - $ref: "../defs/refs.defs.yaml#/$defs/TermRef"
       
       quote:
         description: |
