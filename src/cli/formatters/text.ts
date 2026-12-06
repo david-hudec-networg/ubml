@@ -35,6 +35,20 @@ export function code(text: string): string {
   return chalk.cyan(text);
 }
 
+/**
+ * A schema description as the lines to print, each one indented.
+ *
+ * The description keeps the line breaks the schema gives it, so a paragraph, a
+ * list and an example read as they were written. A block scalar ends in a
+ * newline and some of its lines end in spaces; both go. A blank line stays
+ * empty rather than becoming indentation, so no printed line ends in spaces.
+ */
+export function descriptionLines(description: string, indent = ''): string[] {
+  const text = description.replace(/^(\s*\r?\n)+/, '').trimEnd();
+  if (text === '') return [];
+  return text.split(/\r?\n/).map((line) => (line.trim() === '' ? '' : indent + line.trimEnd()));
+}
+
 /** Format text as success indicator (green) */
 export function success(text: string): string {
   return chalk.green(text);

@@ -25,7 +25,7 @@ import {
   type IdPrefix,
   type DocumentType,
 } from '../../metadata.js';
-import { INDENT, header, subheader, dim, code, highlight } from '../formatters/text';
+import { INDENT, header, subheader, dim, code, highlight, descriptionLines } from '../formatters/text';
 import { SCAFFOLDED_TYPES, addCommandFor } from './init';
 
 // =============================================================================
@@ -237,7 +237,12 @@ function showDocumentHelp(docType: string): void {
   console.log(header(`${info.title} Document`));
   console.log(dim('─'.repeat(60)));
   console.log();
-  console.log(info.shortDescription || 'No description available.');
+  // The whole description, as `ubml schema <type>` prints it; the short one
+  // stands in only for a schema that has none.
+  const description = descriptionLines(info.fullDescription);
+  for (const line of description.length > 0 ? description : [info.shortDescription || 'No description available.']) {
+    console.log(line);
+  }
   console.log();
   
   console.log(subheader('File Pattern'));

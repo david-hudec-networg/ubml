@@ -20,6 +20,7 @@ import {
   type WorkflowStep,
 } from '../../src/schema/index.js';
 import { DOCUMENT_TYPES, type DocumentType } from '../../src/metadata.js';
+import { typeSchemas } from '../../src/generated/bundled.js';
 
 describe('Schema Introspection', () => {
   // ==========================================================================
@@ -180,6 +181,26 @@ describe('Schema Introspection', () => {
       expect(kindProperty!.enumValues).toContain('decision');
       expect(kindProperty!.enumValues).toContain('start');
       expect(kindProperty!.enumValues).toContain('end');
+    });
+
+    it("should keep a property's whole description, not only its first line", () => {
+      const written = (
+        typeSchemas.knowledge as { $defs: Record<string, { properties: Record<string, { description: string }> }> }
+      ).$defs.Insight.properties;
+
+      for (const name of ['about', 'status', 'attribution']) {
+        const property = getElementTypeInfo('insight')?.properties.find((p) => p.name === name);
+
+        expect(written[name].description.split('\n').length, name).toBeGreaterThan(1);
+        expect(property?.description, name).toBe(written[name].description);
+      }
+    });
+
+    it('should describe the element itself in one line, which the help topic list prints', () => {
+      for (const { type } of getAllElementTypes()) {
+        const info = getElementTypeInfo(type);
+        if (info) expect(info.description, type).not.toContain('\n');
+      }
     });
   });
 

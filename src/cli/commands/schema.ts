@@ -23,8 +23,11 @@ import {
 } from '../../schema/index.js';
 import { DOCUMENT_TYPES, type DocumentType } from '../../metadata.js';
 import { documentSchemas } from '../../generated/bundled.js';
-import { INDENT, header, subheader, dim, success, highlight, code } from '../formatters/text';
+import { INDENT, header, subheader, dim, success, highlight, code, descriptionLines } from '../formatters/text';
 import { addCommandFor } from './init';
+
+/** Where a property's description starts: under its name, one step in. */
+const DESCRIPTION_INDENT = INDENT + INDENT + '  ';
 
 /**
  * Get human-readable hint for common regex patterns.
@@ -147,7 +150,12 @@ function displayDocumentType(type: DocumentType, options: { properties?: boolean
   console.log(header(info.title));
   console.log(dim('────────────────────────────────────────────────────────────'));
   console.log();
-  console.log(info.shortDescription);
+  // The whole description says what the document is for and how it is used; the
+  // short one stands in only for a schema that has none.
+  const description = descriptionLines(info.fullDescription);
+  for (const line of description.length > 0 ? description : [info.shortDescription]) {
+    console.log(line);
+  }
   console.log();
   console.log(subheader('File Pattern:') + ' ' + highlight(info.filePattern));
   console.log(subheader('Example:') + '      ' + code(info.exampleFilename));
@@ -186,6 +194,41 @@ function displayDocumentType(type: DocumentType, options: { properties?: boolean
 }
 
 /**
+ * Display one property: its name and type, its description whole, then the short
+ * facts that follow it (the values it takes, examples).
+ *
+ * A description of several lines is set off from the facts below it and from the
+ * property after it, so where one ends and the next begins stays visible. One
+ * line stays as compact as it was.
+ */
+function displayProperty(
+  name: string,
+  type: string,
+  required: boolean,
+  description: string,
+  facts: string[] = [],
+): void {
+  const req = required ? success('*') : ' ';
+  console.log(INDENT + INDENT + req + highlight(name.padEnd(20)) + dim(`<${type}>`));
+
+  const lines = descriptionLines(description, DESCRIPTION_INDENT);
+  for (const line of lines) {
+    console.log(dim(line));
+  }
+
+  const setOff = lines.length > 1;
+  if (setOff && facts.length > 0) {
+    console.log();
+  }
+  for (const fact of facts) {
+    console.log(fact);
+  }
+  if (setOff) {
+    console.log();
+  }
+}
+
+/**
  * Display element properties for a document type.
  */
 function displayElementProperties(docInfo: DocumentTypeInfo): void {
@@ -210,28 +253,24 @@ function displayElementProperties(docInfo: DocumentTypeInfo): void {
     console.log();
 
     for (const prop of info.properties) {
-      const req = prop.required ? success('*') : ' ';
-      const typeStr = dim(`<${prop.type}>`);
-      console.log(INDENT + INDENT + req + highlight(prop.name.padEnd(20)) + typeStr);
-      if (prop.description) {
-        console.log(INDENT + INDENT + '  ' + dim(prop.description));
-      }
+      const facts: string[] = [];
       if (prop.enumValues) {
-        console.log(INDENT + INDENT + '  ' + dim('Values: ') + prop.enumValues.join(', '));
+        facts.push(DESCRIPTION_INDENT + dim('Values: ') + prop.enumValues.join(', '));
       }
       if (prop.examples && prop.examples.length > 0) {
         const examplesStr = prop.examples
           .slice(0, 3) // Show max 3 examples
           .map((ex) => (typeof ex === 'string' ? `"${ex}"` : JSON.stringify(ex)))
           .join(', ');
-        console.log(INDENT + INDENT + '  ' + dim('Examples: ') + examplesStr);
+        facts.push(DESCRIPTION_INDENT + dim('Examples: ') + examplesStr);
       }
       if (prop.pattern) {
         const hint = getPatternHint(prop.pattern);
         if (hint) {
-          console.log(INDENT + INDENT + '  ' + dim(hint));
+          facts.push(DESCRIPTION_INDENT + dim(hint));
         }
       }
+      displayProperty(prop.name, prop.type, prop.required, prop.description, facts);
     }
     console.log();
   }
@@ -253,14 +292,12 @@ function displayElementProperties(docInfo: DocumentTypeInfo): void {
       for (const [propName, propSchema] of Object.entries(properties)) {
         if (skipProps.has(propName)) continue;
         
-        const req = required.includes(propName) ? success('*') : ' ';
-        const typeStr = dim(`<${getTypeString(propSchema)}>`);
-        console.log(INDENT + INDENT + req + highlight(propName.padEnd(20)) + typeStr);
-        
-        const description = (propSchema.description as string)?.split('\n')[0];
-        if (description) {
-          console.log(INDENT + INDENT + '  ' + dim(description));
-        }
+        displayProperty(
+          propName,
+          getTypeString(propSchema),
+          required.includes(propName),
+          (propSchema.description as string) ?? '',
+        );
       }
       console.log();
     }
