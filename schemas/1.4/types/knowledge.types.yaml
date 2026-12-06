@@ -233,6 +233,10 @@ $defs:
           needs somebody who was not in the room. Tooling that offers the next
           unreviewed claim skips it; tooling that reports what is outstanding
           counts it separately.
+
+          Accounts that conflict are expected. They are tracked here, in the
+          knowledge layer, not rejected: each stays an insight, `disputed`,
+          until the conflict is settled.
         type: string
         enum: [proposed, validated, disputed, deferred, retired]
         default: proposed

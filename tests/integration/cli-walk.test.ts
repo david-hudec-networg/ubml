@@ -819,4 +819,12 @@ processes:
     expect(out).toContain('no quote recorded');
     expect(out).not.toContain('not found');
   });
+
+  it('tells a reviewer, in the legend, that conflicting accounts stay disputed in the knowledge layer', () => {
+    const legend = runUbml('walk legend').replace(/\s+/g, ' ');
+
+    expect(legend).toContain(
+      'Accounts that conflict are expected. They are tracked here, in the knowledge layer, not rejected: each stays an insight, `disputed`, until the conflict is settled.',
+    );
+  });
 });
