@@ -24,6 +24,11 @@ description: |
   - Objective setting and tracking
   - Business case justification
   - Continuous improvement
+
+  HOW MANY FILES?
+  Metrics are a shared catalog: one set of definitions for the whole workspace.
+  It can be split into several files by initiative; metric ids stay unique
+  across the workspace, whichever file holds them.
   
   FILE NAMING: *.metrics.ubml.yaml
   Examples:

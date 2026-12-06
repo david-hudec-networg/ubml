@@ -25,6 +25,12 @@ description: |
   - Skills: Competencies and capabilities actors possess
   - ResourcePools: Groups of actors for capacity planning
   - Equipment: Physical resources used by actors
+
+  HOW MANY FILES?
+  Actors are a shared catalog: one set for the whole workspace, which every
+  process draws on. For a large organization it can be split into several
+  files by business area; actor ids stay unique across the workspace,
+  whichever file holds them.
   
   FILE NAMING: *.actors.ubml.yaml
   Examples:

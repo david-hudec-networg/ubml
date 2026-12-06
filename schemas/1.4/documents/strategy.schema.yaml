@@ -27,6 +27,10 @@ description: |
   - Capability gap analysis
   - Investment decisions
   - Strategic alignment
+
+  HOW MANY FILES?
+  One strategy per workspace: a single strategic context for every process
+  in it. `ubml validate` warns about a second strategy file.
   
   FILE NAMING: *.strategy.ubml.yaml
   Examples:

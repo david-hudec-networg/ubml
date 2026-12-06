@@ -13,15 +13,20 @@ description: |
   Process documents define business processes with steps, links, and control flow.
   
   WHAT IS A PROCESS DOCUMENT?
-  A process document contains one or more related processes that describe
-  how work flows through an organization. Processes can be hierarchical
-  (L1 strategic to L4 work instructions) and can reference each other.
+  A process document describes one process: how work flows through an
+  organization. It can be hierarchical (L1 strategic to L4 work
+  instructions) and can reference other processes.
   
   PROCESS COMPONENTS:
   - Steps: Activities, tasks, decisions, events, milestones
   - Links: Connections between steps (routing and scheduling)
   - Blocks: Control flow groupings (parallel, alternative, loops)
   - Phases: Organizational groupings (lifecycle, delivery)
+
+  HOW MANY FILES?
+  One process per file, so that a file can be understood in a single reading.
+  Group the files by business area (customer-service, order-management), not
+  by kind of element.
   
   FILE NAMING: *.process.ubml.yaml
   Examples:
