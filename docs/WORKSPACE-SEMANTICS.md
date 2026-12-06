@@ -150,9 +150,9 @@ What the organization offers and how those offerings are grouped. Products and s
 
 Views are stakeholder projections — filtered, styled subsets of the model designed for specific audiences. The same underlying model can be shown as a simple narrative for executives, a detailed flow for analysts, or a BPMN export for architects.
 
-### Cross-Process Links
+### Links and Calls
 
-When workflows span multiple process files, explicit links connect steps across boundaries — modeling dependencies, data handoffs, and scheduling constraints that cross organizational domains.
+A link joins two steps of one process. Each process stands on its own, so it can be called, changed, moved or reused without breaking the others; a link into the middle of another process would make that process's inner steps something the first depends on. When a workflow spans processes, one process hands work to another through a step's `calls`, to the process as a whole, as BPMN does between pools.
 
 ### References & the ID System
 

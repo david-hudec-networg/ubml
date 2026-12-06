@@ -206,7 +206,7 @@ links:
 
 - `Link.from` and `Link.to` accept `StepRef` only
 - Cross-process relationships use `Step.calls`
-- Validator enforces this constraint
+- Validator warns when a link crosses processes (`ubml/link-crosses-process`), a warning so workspaces written earlier keep passing
 
 ### Principles Applied
 

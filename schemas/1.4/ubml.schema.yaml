@@ -61,7 +61,7 @@ description: |
   │ *.metrics.ubml.yaml            │ KPIs and ROI analyses                  │
   │ *.mining.ubml.yaml             │ Process mining configuration           │
   │ *.views.ubml.yaml              │ Custom views and diagrams              │
-  │ *.links.ubml.yaml              │ Cross-process links                    │
+  │ *.links.ubml.yaml              │ Links between steps of one process     │
   │ *.glossary.ubml.yaml           │ Terminology and definitions            │
   │ *.sources.ubml.yaml            │ Knowledge source catalog               │
   │ *.insights.ubml.yaml           │ Atomic derived knowledge               │
@@ -383,7 +383,7 @@ properties:
   
   links:
     description: |
-      Cross-process links.
+      Links between steps of one process.
     type: array
     items:
       $ref: "types/link.types.yaml#/$defs/Link"

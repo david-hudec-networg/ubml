@@ -1,7 +1,7 @@
 # ============================================================================
 # UBML Links Document Schema
 # ============================================================================
-# Schema for .links.ubml.yaml files - cross-process link definitions.
+# Schema for .links.ubml.yaml files - links between the steps of one process.
 #
 # FILE PATTERN: *.links.ubml.yaml
 # ============================================================================
@@ -10,41 +10,57 @@ $schema: "https://json-schema.org/draft/2020-12/schema"
 $id: "https://ubml.talxis.com/schemas/1.4/documents/links.schema.yaml"
 title: "Links"
 description: |
-  Link documents define relationships between steps across processes.
-  
+  Link documents define relationships between steps of one process.
+
+  WHAT A LINK JOINS:
+  A link joins two steps of one process. A separate links document only keeps
+  the links apart from the process file; it does not let a link reach into
+  another process. Another process is reached through a step's `calls`, to
+  the process as a whole.
+
+  WHY:
+  Each process stands on its own, so other processes can call it and it can
+  be changed, moved or reused without breaking them. A link from a step in one
+  process into the middle of another would make that process's inner steps
+  something the first depends on, so renaming or reordering them would break
+  it. One process hands work to another through a step's `calls`, as BPMN does
+  between pools. For example, the Sales process's "Order approved" step calls
+  the Warehouse's "Pick and ship" process instead of linking to its "Pick
+  goods" step.
+
+  `ubml validate` warns about a link between steps of two processes
+  (`ubml/link-crosses-process`).
+
   WHEN TO USE LINK DOCUMENTS?
-  Links within a single process are defined in the process document.
-  Use a separate links document when:
-  - Connecting steps across different process files
-  - Managing complex cross-process dependencies
-  - Keeping interface definitions separate from processes
-  
+  Links of a process are defined in its process document. Use a separate links
+  document only to keep them apart from the process file.
+
   LINK TYPES:
   - Routing: Control flow connections
   - Scheduling: Timing dependencies
   - Data flow: Information passing
-  
+
   FILE NAMING: *.links.ubml.yaml
   Examples:
-    - cross-process-links.links.ubml.yaml
-    - order-to-fulfillment.links.ubml.yaml
-    - integration-links.links.ubml.yaml
+    - order-approval.links.ubml.yaml
+    - pick-and-ship.links.ubml.yaml
+    - customer-returns.links.ubml.yaml
 
 # CLI metadata - structured data for tooling
 x-ubml-cli:
   category: advanced
   categoryDisplayName: "Advanced"
   workflowOrder: 13
-  shortDescription: "Define relationships between steps across processes."
+  shortDescription: "Define relationships between steps of one process."
   defaultFilename: "cross-process"
   detectBy:
     - links
   gettingStarted:
-    - "Identify cross-process connections"
-    - "Define links with source and target steps"
+    - "Pick the process whose links go in this file"
+    - "Define links with a source and a target step of that process"
     - "Add conditions or scheduling as needed"
     - "Document data bindings if applicable"
-  exampleFilename: "cross-process.links.ubml.yaml"
+  exampleFilename: "order-approval.links.ubml.yaml"
 
 type: object
 additionalProperties: false
@@ -72,7 +88,9 @@ properties:
   
   links:
     description: |
-      Cross-process link definitions.
+      Links between steps of one process.
+      Each link joins two steps of the same process; another process is
+      reached through a step's `calls`.
       
       Example:
         links:

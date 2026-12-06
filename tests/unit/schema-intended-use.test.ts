@@ -112,3 +112,43 @@ describe('a department is a team, and an organization is a legal entity or a sep
     expect(organization).not.toMatch(/department/i);
   });
 });
+
+describe('the links document says a link joins two steps of one process', () => {
+  const links = () => documentDescription('links');
+
+  it('a link joins two steps of one process, and a separate file only keeps the links apart from the process file', () => {
+    expect(links()).toContain('A link joins two steps of one process.');
+    expect(links()).toContain('A separate links document only keeps the links apart from the process file');
+    expect(links()).toContain('it does not let a link reach into another process.');
+  });
+
+  it("another process is reached through a step's calls, to the process as a whole", () => {
+    expect(links()).toContain("Another process is reached through a step's `calls`, to the process as a whole.");
+  });
+
+  it('says why: a process stands on its own, and a link into the middle of another would bind its inner steps', () => {
+    expect(links()).toContain(
+      'Each process stands on its own, so other processes can call it and it can be changed, moved or reused without breaking them.',
+    );
+    expect(links()).toContain("would make that process's inner steps something the first depends on, so renaming or reordering them would break it.");
+    expect(links()).toContain("One process hands work to another through a step's `calls`, as BPMN does between pools.");
+  });
+
+  it('gives an example of a call in place of a link into another process', () => {
+    expect(links()).toContain(
+      `the Sales process's "Order approved" step calls the Warehouse's "Pick and ship" process instead of linking to its "Pick goods" step.`,
+    );
+  });
+
+  it('no longer promises links across processes', () => {
+    expect(links()).not.toMatch(/across (different )?process|cross-process/i);
+  });
+
+  it('says one process in the short description and the example file name, which `ubml schema` and `ubml add` print', () => {
+    const cli = (documentSchemas as unknown as Record<string, { 'x-ubml-cli': { shortDescription: string; exampleFilename: string } }>)
+      .links['x-ubml-cli'];
+
+    expect(cli.shortDescription).toBe('Define relationships between steps of one process.');
+    expect(cli.exampleFilename).not.toContain('cross-process');
+  });
+});
