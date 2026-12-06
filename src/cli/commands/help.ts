@@ -252,7 +252,9 @@ function showDocumentHelp(docType: string): void {
   if (info.sections.length > 0) {
     console.log(subheader('Sections'));
     for (const section of info.sections) {
-      console.log(INDENT + `${highlight(section.name)}: ${dim(`${section.idPrefix}### IDs`)}`);
+      // Only a section keyed by ids has a prefix; the others are plain properties.
+      const ids = section.idPrefix ? `: ${dim(`${section.idPrefix}### IDs`)}` : '';
+      console.log(INDENT + highlight(section.name) + ids);
     }
     console.log();
   }

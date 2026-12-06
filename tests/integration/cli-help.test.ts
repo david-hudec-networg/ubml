@@ -10,6 +10,8 @@ import { join } from 'path';
 import { tmpdir } from 'os';
 import { execSync } from 'child_process';
 import { SCAFFOLDED_TYPES } from '../../src/cli/commands/init.js';
+import { DOCUMENT_TYPES } from '../../src/metadata.js';
+import { getDocumentTypeInfo } from '../../src/schema/index.js';
 
 describe('CLI Help Command', () => {
   let tempDir: string;
@@ -132,6 +134,18 @@ describe('CLI Help Command', () => {
 
       expect(result.exitCode).toBe(0);
       expect(result.stdout.toLowerCase()).toContain(type);
+    });
+
+    it.each(DOCUMENT_TYPES)('lists the sections of %s, with ids only for a section keyed by them', (type) => {
+      const lines = runUbml(`help ${type}`).stdout.split('\n');
+      const start = lines.indexOf('Sections');
+      const end = lines.indexOf('Quick Start');
+
+      const expected = getDocumentTypeInfo(type)!.sections.map((section) =>
+        section.idPrefix ? `  ${section.name}: ${section.idPrefix}### IDs` : `  ${section.name}`,
+      );
+      expect(start > -1, 'the sections are listed').toBe(expected.length > 0);
+      if (expected.length > 0) expect(lines.slice(start + 1, end - 1)).toEqual(expected);
     });
   });
 
