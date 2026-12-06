@@ -18,17 +18,30 @@ description: |
   - Stakeholder communication
   - Team collaboration
   - Training materials
-  
+
+  HOW A GLOSSARY IS USED:
+  - One glossary per workspace; `ubml validate` warns about a second one.
+  - One term for each meaning the model keeps. Two meanings the model keeps
+    are two terms, even when people use one word for both.
+  - `term` is the word the model uses, and elements are named with it.
+  - Other words for the same thing are `aliases`; the preferred word in each
+    language is in `translations`.
+  - A group that uses a word for a meaning the model does not keep gets no
+    second term. What it says is an insight about the term and about the
+    element it means.
+  - Accounts that conflict stay in insights, with status `disputed`, until
+    they are settled.
+
   GLOSSARY ENTRIES:
   Each entry includes:
-  - Term: The word or phrase
-  - Definition: Clear explanation
+  - Term: The word the model uses for one meaning
+  - Definition: Clear explanation of that meaning
   - Aliases: Other words for the same thing
   - Translations: The preferred word in other languages
   - Context: Where/how it's used
   
   FILE NAMING: *.glossary.ubml.yaml
-  Examples:
+  Examples (a workspace holds one glossary, so these are alternative names):
     - business-terms.glossary.ubml.yaml
     - technical-glossary.glossary.ubml.yaml
     - domain-vocabulary.glossary.ubml.yaml
@@ -79,7 +92,21 @@ properties:
       Glossary term definitions, keyed by TM### ID.
       
       Each term has a unique ID (TM#####) used for cross-referencing.
-      
+
+      One term for each meaning the model keeps. Two meanings the model keeps
+      are two terms with two different words, each with its own definition,
+      even when people use one word for both.
+
+      A group that uses a word for a meaning the model does not keep gets no
+      second term. Record what it says as an insight about the term and about
+      the element it means by the word:
+        IN00007:
+          text: "The warehouse says 'site' for a depot"
+          about: [TM00004, EN00005]
+
+      Accounts that conflict stay in insights, with status `disputed`, until
+      they are settled.
+
       Example:
         terms:
           TM00001:
@@ -103,19 +130,31 @@ properties:
         required: [term, definition]
         properties:
           term:
-            description: "The term being defined."
+            description: |
+              The word the model uses for this meaning.
+
+              Elements of the model are named with it, so the model and the
+              glossary use one word for one thing. Other words for the thing
+              are `aliases`; the preferred word in each language is in
+              `translations`.
             type: string
-          
+
           definition:
-            description: "Clear, concise definition of the term."
+            description: |
+              Clear, concise definition of the term.
+
+              It states the one meaning the model keeps for the term.
             type: string
-          
+
           aliases:
             description: |
               Other words for the same thing, in any language.
 
               Alternative names and abbreviations. The preferred word in each
               language goes in `translations`, not here.
+
+              A word another group uses for something else is not an alias:
+              record it as an insight about the term.
             type: array
             items:
               type: string

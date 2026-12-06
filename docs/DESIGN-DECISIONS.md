@@ -1879,3 +1879,92 @@ or an abbreviation in the same language included, stays in `aliases`.
 | **P5.2** Required Properties Minimal | `translations` is optional, and so is each language in it |
 | **P4.4** No Hidden Defaults | A language with no entry means no preferred word recorded, not "same as `term`" |
 | **P6.3** Consistent Naming Across Schema | A plural noun like `aliases` and `examples`, and its keys are called language codes wherever they are described |
+
+---
+
+## DD-017: A Glossary Holds the Meanings the Model Keeps
+
+**Status**: Accepted
+
+### Context
+
+A glossary exists so that everyone means the same thing by a word. People do
+not: planners say "site" for a customer's delivery address and the warehouse
+says it for a depot. The glossary had `term`, `definition` and `aliases`, and
+nothing said what a term stands for, when a word needs a second term, or where
+what a group says about a word is recorded.
+
+### Research
+
+- **ISO 1087-1:2000**, *Terminology work - Vocabulary*: a term is the verbal
+  designation of a general concept in a specific subject field (3.4.3), and the
+  note to *concept* (3.2.1) says concepts are influenced by social or cultural
+  background, which often leads to different categorizations. Groups can hold
+  different concepts behind one word, and what a glossary keeps is the concept,
+  not the word.
+- **PRINCIPLES P12.7**: conflicting information from different sources is
+  expected and tracked through the knowledge layer, not rejected.
+
+### Decision
+
+**The glossary holds the meanings the model keeps, and the schema says how.** The
+rules are written into the glossary schema's descriptions, where
+`ubml schema glossary`, `ubml help glossary` and an editor read them:
+
+- **One glossary per workspace.** `ubml validate` already warns about a second
+  (`ubml/multiple-singleton`).
+- **One term for each meaning the model keeps.** Two meanings the model keeps
+  are two terms with two different words, each with its own definition, even
+  when people use one word for both.
+- **`term` is the word the model uses**, and elements are named with it.
+  `aliases` are other words for the same thing and `translations` the preferred
+  word per language (DD-016).
+- **A group that uses a word for a meaning the model does not keep gets no
+  second term.** What it says is an insight about the term and about the
+  element it means by the word (DD-015):
+
+  ```yaml
+  IN00007:
+    text: "The warehouse says 'site' for a depot"
+    about: [TM00004, EN00005]
+  ```
+
+- **Accounts that conflict stay in insights**, with status `disputed`, until
+  they are settled.
+
+`category` and `context` are unchanged.
+
+### Alternatives Rejected
+
+| Alternative | Why Rejected |
+|-------------|--------------|
+| One term whose definition covers every group's use | Satisfies none of them, and an element named with the term carries a meaning nobody holds. |
+| Two terms with the same word | Elements are named with the term, so two terms with one word give two elements one name and no way to tell which meaning either carries. |
+| A second term for each group's use of a word | Puts into the glossary a meaning the model may not keep. What a group says about a word is evidence, and evidence lives in the knowledge layer (DD-015). |
+| A glossary per group or business area | A vocabulary the model keeps is one. A glossary per group holds the disagreement the glossary exists to settle, and the validator already warns about a second. |
+| A field on the term listing who uses it for what | Restates the insights about the term, which are the insights whose `about` names it, and cannot carry a source, a date or a confidence. Violates P1.3. |
+| Writing the conflict into the definition ("one group says X, another Y") | Hides the disagreement in prose and loses who said it and from which source. Violates P12.4. |
+
+### Consequences
+
+- Descriptions only: no structure and no validation code changes, so a workspace
+  written before this validates unchanged.
+- `ubml validate` checks one of these rules, the second glossary. Nothing can
+  tell that two terms mean one thing or that a word has two meanings, so the
+  rest is guidance the descriptions give.
+- The rules for the glossary as a whole are on the document's and `terms`
+  descriptions, which `ubml schema glossary` and `ubml help glossary` print. The
+  texts on `term`, `definition` and `aliases` are read in an editor:
+  `ubml schema glossary --properties` lists a document's sections, and a term's
+  fields are written inline in the document schema, not as a type of their own.
+- The claims about a word are derived, as in DD-015: they are the insights whose
+  `about` names the term.
+
+### Principles Applied
+
+| Principle | How Applied |
+|-----------|-------------|
+| **P12.4** Layered Truth | What groups say about a word stays in the knowledge layer; the glossary holds only the meanings the model keeps |
+| **P12.7** Progressive Refinement Through Questions | Conflicting accounts are tracked through insights, not rejected and not merged into a definition |
+| **P1.3** No Computed Aggregations | Who uses a word for what is read from the insights about the term, never stored on it |
+| **P9.1** No Alternative Representations | A meaning the model keeps has one term; another word for it is an alias, not a second term |
