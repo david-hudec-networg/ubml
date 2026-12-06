@@ -23,7 +23,8 @@ description: |
   Each entry includes:
   - Term: The word or phrase
   - Definition: Clear explanation
-  - Aliases: Alternative names
+  - Aliases: Other words for the same thing
+  - Translations: The preferred word in other languages
   - Context: Where/how it's used
   
   FILE NAMING: *.glossary.ubml.yaml
@@ -85,6 +86,8 @@ properties:
             term: "Order Fulfillment"
             definition: "The complete process from receiving an order to delivering the product"
             aliases: ["Order Processing", "Order Completion"]
+            translations:
+              de: "Auftragsabwicklung"
             category: "Process"
           TM00002:
             term: "SLA"
@@ -108,11 +111,40 @@ properties:
             type: string
           
           aliases:
-            description: "Alternative names or abbreviations."
+            description: |
+              Other words for the same thing, in any language.
+
+              Alternative names and abbreviations. The preferred word in each
+              language goes in `translations`, not here.
             type: array
             items:
               type: string
-          
+
+          translations:
+            description: |
+              The preferred word for this term in each other language.
+
+              Keyed by language code: two or three lowercase letters, with an
+              uppercase region after a hyphen where it matters (`de`, `fr`,
+              `pt-BR`). The value is the word, never empty.
+
+              `term` is the word the model uses; this is what the same thing is
+              called in another language. A language with no entry has no
+              preferred word recorded. Other words for the thing, in any
+              language, are `aliases`.
+
+              Example:
+                translations:
+                  de: "Standort"
+                  fr: "Site"
+            type: object
+            additionalProperties: false
+            patternProperties:
+              "^[a-z]{2,3}(-[A-Z]{2})?$":
+                description: "The preferred word for the term in this language."
+                type: string
+                minLength: 1
+
           category:
             description: |
               Category for grouping terms.

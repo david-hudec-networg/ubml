@@ -1773,3 +1773,109 @@ glossary defines is an undefined reference, and an error.
 | **P2.2** Uniform Reference Syntax | `TermRef` is the reference type `relatedTerms` already uses, defined once and reused |
 | **P8.1** Reference Integrity | A term no glossary defines is a dangling reference, and an error |
 | **P12.4** Layered Truth | What people say about a word stays in the knowledge layer and points at the glossary, which holds the definition |
+
+---
+
+## DD-016: A Glossary Term Carries the Preferred Word per Language
+
+**Status**: Accepted
+
+### Context
+
+A glossary term names one thing the model keeps (`term`) and defines it. A
+business that works in more than one language calls the same thing by a word of
+its own in each: the model says "Site", the German-speaking team says
+"Standort".
+
+The glossary had one place for other words, `aliases`, described as
+"Alternative names or abbreviations". Translations went there because nothing
+else would take them, and there a translation cannot be told from a synonym or
+an abbreviation. `["Standort", "Location"]` does not say which word a German
+reader should be shown, or that either is German. A tool that needs the German
+word for a term has to guess.
+
+### Research
+
+- **ISO 1087-1:2000**, *Terminology work - Vocabulary*: a concept is a unit of
+  knowledge (3.2.1), and its note says concepts are not necessarily bound to
+  particular languages. A designation represents a concept by a sign (3.4.1);
+  a term is the verbal designation of a general concept in a subject field
+  (3.4.3). One concept, a designation in each language.
+- **TBX** (TermBase eXchange, OSCAR draft of 2002, built on the ISO 16642
+  meta-model): a terminological entry is one concept and holds a language
+  section per language, and a language section holds the terms of that language.
+  The entry is not repeated per language.
+- **BCP 47** (RFC 5646): a language tag starts with a two- or three-letter
+  language subtag and may carry a two-letter region. The language is written in
+  lowercase and the region in uppercase (`de`, `pt-BR`); the RFC recommends that
+  form, though case carries no meaning in a tag.
+
+### Decision
+
+**A term may carry `translations`**: the preferred word for the same thing in
+other languages, keyed by language code.
+
+```yaml
+TM00001:
+  term: "Site"
+  definition: "A place the business delivers to or keeps goods in"
+  aliases: ["Location"]
+  translations:
+    de: "Standort"
+    fr: "Site"
+```
+
+**One term, a word per language.** The translations belong to the term; they are
+not terms. The meaning is kept once, in `definition`, and each language names
+it, which is how the terminology standards hold it.
+
+**`term` stays the word the model uses**, in the language the model is written
+in. It carries no language code of its own; `translations` lists the others.
+
+**Keys are language codes**: two or three lowercase letters, then a hyphen and
+two uppercase letters where the region matters (`de`, `fr`, `pt-BR`), that is
+`^[a-z]{2,3}(-[A-Z]{2})?$`. This is a subset of BCP 47 in the case that standard
+recommends. One spelling per language keeps `de-DE` and `de-de` from becoming
+two entries for one language. A tag with a script (`zh-Hant`), a numeric region
+(`es-419`), a variant or an extension is outside it.
+
+**The value is one non-empty string**, the preferred word. A language with no
+entry has no preferred word recorded.
+
+**`aliases` now means other words for the same thing, in any language.** The
+preferred word per language goes in `translations`; every other word, a synonym
+or an abbreviation in the same language included, stays in `aliases`.
+
+### Alternatives Rejected
+
+| Alternative | Why Rejected |
+|-------------|--------------|
+| A term per language, tied together by a reference | Two ids for one meaning, each free to drift and to be given a definition of its own; a reader has to follow the link to learn the two are one. |
+| A glossary file per language | Repeats every definition under ids of its own, and the validator already warns on a second glossary. |
+| Keep translations in `aliases` | A translation cannot be told from a synonym, and no tool can say which language a word is in or which word to show. Violates P4.1. |
+| A list of words per language | Blurs the preferred word with the other words, which `aliases` already holds, and gives one word two spellings: a string or a list of one. Violates P9.1. |
+| An object per language holding word, definition and aliases, as a TBX language section does | Nothing asks for a definition per language, and it would be a second definition to keep in step with the first. A definition per language can be added later as a field of its own without touching the keys and values written under this decision. |
+| Free-form keys (`German`, `DE`, `deu`) | One language under several names, so a tool cannot pick out the German word reliably. Violates P9.1. |
+| The whole of BCP 47 | Scripts, numeric regions, variants and extensions that business words do not need. Widening the pattern later is compatible with every file written under this one. |
+
+### Consequences
+
+- A workspace written before this validates unchanged: `translations` is
+  optional, and so is every language in it.
+- Words already put in `aliases` as translations stay valid. Nothing moves them;
+  the validator cannot know which language a word is in.
+- No validation code changes. The key pattern and the value type are the
+  schema's. A key outside the pattern is reported as an unknown property naming
+  the key, and an empty word as too short.
+- A translation is plain text. It is not an id and not a reference, so the
+  semantic validator has nothing to resolve in it.
+
+### Principles Applied
+
+| Principle | How Applied |
+|-----------|-------------|
+| **P9.1** No Alternative Representations | A language has one spelling as a key, and a preferred word has one place: `translations`, never `aliases` as well |
+| **P4.1** Semantic Properties Required | Which word is the German one is declared by the key, not inferred from the word or its position in a list |
+| **P5.2** Required Properties Minimal | `translations` is optional, and so is each language in it |
+| **P4.4** No Hidden Defaults | A language with no entry means no preferred word recorded, not "same as `term`" |
+| **P6.3** Consistent Naming Across Schema | A plural noun like `aliases` and `examples`, and its keys are called language codes wherever they are described |
