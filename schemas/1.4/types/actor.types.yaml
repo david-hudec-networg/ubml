@@ -31,8 +31,8 @@ $defs:
       ACTOR TYPES:
       - person: Named individual (for staffing, optional)
       - role: Business role, job function (preferred for RACI)
-      - team: Organizational unit, group
-      - organization: Legal entity, department
+      - team: Department or other organizational unit, group (a lane in BPMN)
+      - organization: Legal entity or separate organization (a pool in BPMN)
       - system: Application, platform, external API
       - external: Regulator, outsourced provider
       - customer: Customer as a participant
@@ -57,8 +57,8 @@ $defs:
           
           - person: named individual (optional, for staffing)
           - role: business role, job function (preferred for RACI)
-          - team: org unit, group
-          - organization: legal entity, customer org, supplier
+          - team: department or other org unit, group (a lane in BPMN)
+          - organization: legal entity or separate organization, such as a customer org or supplier (a pool in BPMN)
           - system: application/platform/external API
           - external: regulator, outsourced provider
           - customer: customer as a party
@@ -83,7 +83,7 @@ $defs:
               hint: "Use 'system' for applications, platforms, and external APIs."
             department:
               value: "department"
-              hint: "Use 'organization' for departments, divisions, and legal entities."
+              hint: "Use 'team' for a department or division, and 'organization' for a legal entity or a separate organization."
             group:
               value: "group"
               hint: "Use 'team' for organizational units and groups."

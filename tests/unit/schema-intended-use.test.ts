@@ -80,3 +80,35 @@ describe('a system actor is a black box', () => {
     expect(description).toContain('"SAP ERP", "Salesforce CRM"');
   });
 });
+
+describe('a department is a team, and an organization is a legal entity or a separate organization', () => {
+  const actor = (
+    typeSchemas.actor as unknown as {
+      $defs: { Actor: { description: string; properties: { type: { description: string } } } };
+    }
+  ).$defs.Actor;
+
+  /** The text of the list item for `type` in a description, or '' where it lists none. */
+  const listed = (description: string, type: string) =>
+    flat(description.split('\n').find((line) => line.trim().startsWith(`- ${type}:`)) ?? '');
+
+  const places: [string, string][] = [
+    ['Actor', actor.description],
+    ['Actor.type', actor.properties.type.description],
+  ];
+
+  it.each(places)('%s lists a department under team, which is a lane', (_where, description) => {
+    const team = listed(description, 'team');
+
+    expect(team).toMatch(/- team: [Dd]epartment or other /);
+    expect(team).toContain('(a lane in BPMN)');
+  });
+
+  it.each(places)('%s lists an organization as a legal entity or a separate organization, which is a pool', (_where, description) => {
+    const organization = listed(description, 'organization');
+
+    expect(organization).toMatch(/- organization: [Ll]egal entity or separate organization/);
+    expect(organization).toContain('(a pool in BPMN)');
+    expect(organization).not.toMatch(/department/i);
+  });
+});

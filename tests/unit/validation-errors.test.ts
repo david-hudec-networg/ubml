@@ -185,6 +185,21 @@ describe('formatValidationError', () => {
       expect(result.suggestion).toContain('APIs');
     });
 
+    it('should provide schema-driven hint for actor type "department": a department is a team', () => {
+      const error: RawAjvError = {
+        keyword: 'enum',
+        params: { allowedValues: ['person', 'role', 'team', 'system', 'organization', 'external', 'customer'] },
+        data: 'department',
+        instancePath: '/actors/AC00001/type',
+      };
+
+      const result = formatValidationError(error);
+      expect(result.message).toBe('Invalid value: "department"');
+      expect(result.suggestion).toBe(
+        "Use 'team' for a department or division, and 'organization' for a legal entity or a separate organization."
+      );
+    });
+
     it('should provide schema-driven hint for actor type "human"', () => {
       const error: RawAjvError = {
         keyword: 'enum',
