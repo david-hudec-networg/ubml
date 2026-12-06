@@ -13,8 +13,11 @@ description: |
   The workspace document is the root configuration file for a UBML project.
   
   WHAT IS A WORKSPACE?
-  A workspace is a collection of related process models, actors, entities,
-  and other artifacts that together describe a business domain or initiative.
+  A workspace models one organization, or one business area of it: a
+  collection of related process models, actors, entities, and other
+  artifacts that together describe how that business creates and delivers
+  value. It is a self-contained unit: everything needed to understand the
+  business area is inside it or explicitly referenced from it.
   
   WORKSPACE STRUCTURE:
   A typical UBML workspace contains:

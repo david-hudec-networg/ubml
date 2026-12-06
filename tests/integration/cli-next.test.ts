@@ -132,6 +132,15 @@ describe('ubml next', () => {
     expect(runUbml('next --with AC00004')).not.toContain('written as a field');
   });
 
+  it('says in its help that the answerer is read from answeredBy, and that the older key is still read', () => {
+    // The two keys resolve, as the test above shows; the help has to name the one that is the field.
+    const help = runUbml('next --help');
+
+    expect(help).toContain('Who answers a claim is read from its answeredBy; it is never inferred.');
+    expect(help).toContain('Workspaces that kept it in custom.answeredBy are still read.');
+    expect(help).not.toContain('read from its custom.answeredBy');
+  });
+
   it('leaves settled claims out', () => {
     expect(oneTag).not.toContain('A settled claim.');
   });

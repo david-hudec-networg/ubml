@@ -18,16 +18,30 @@ description: |
   - Stakeholder communication
   - Team collaboration
   - Training materials
-  
+
+  HOW A GLOSSARY IS USED:
+  - One glossary per workspace; `ubml validate` warns about a second one.
+  - One term for each meaning the model keeps. Two meanings the model keeps
+    are two terms, even when people use one word for both.
+  - `term` is the word the model uses, and elements are named with it.
+  - Other words for the same thing are `aliases`; the preferred word in each
+    language is in `translations`.
+  - A group that uses a word for a meaning the model does not keep gets no
+    second term. What it says is an insight about the term and about the
+    element it means.
+  - Accounts that conflict stay in insights, with status `disputed`, until
+    they are settled.
+
   GLOSSARY ENTRIES:
   Each entry includes:
-  - Term: The word or phrase
-  - Definition: Clear explanation
-  - Aliases: Alternative names
+  - Term: The word the model uses for one meaning
+  - Definition: Clear explanation of that meaning
+  - Aliases: Other words for the same thing
+  - Translations: The preferred word in other languages
   - Context: Where/how it's used
   
   FILE NAMING: *.glossary.ubml.yaml
-  Examples:
+  Examples (a workspace holds one glossary, so these are alternative names):
     - business-terms.glossary.ubml.yaml
     - technical-glossary.glossary.ubml.yaml
     - domain-vocabulary.glossary.ubml.yaml
@@ -78,13 +92,29 @@ properties:
       Glossary term definitions, keyed by TM### ID.
       
       Each term has a unique ID (TM#####) used for cross-referencing.
-      
+
+      One term for each meaning the model keeps. Two meanings the model keeps
+      are two terms with two different words, each with its own definition,
+      even when people use one word for both.
+
+      A group that uses a word for a meaning the model does not keep gets no
+      second term. Record what it says as an insight about the term and about
+      the element it means by the word:
+        IN00007:
+          text: "The warehouse says 'site' for a depot"
+          about: [TM00004, EN00005]
+
+      Accounts that conflict stay in insights, with status `disputed`, until
+      they are settled.
+
       Example:
         terms:
           TM00001:
             term: "Order Fulfillment"
             definition: "The complete process from receiving an order to delivering the product"
             aliases: ["Order Processing", "Order Completion"]
+            translations:
+              de: "Auftragsabwicklung"
             category: "Process"
           TM00002:
             term: "SLA"
@@ -95,71 +125,7 @@ properties:
     additionalProperties: false
     patternProperties:
       "^TM\\d{5,}$":
-        type: object
-        additionalProperties: false
-        required: [term, definition]
-        properties:
-          term:
-            description: "The term being defined."
-            type: string
-          
-          definition:
-            description: "Clear, concise definition of the term."
-            type: string
-          
-          aliases:
-            description: "Alternative names or abbreviations."
-            type: array
-            items:
-              type: string
-          
-          category:
-            description: |
-              Category for grouping terms.
-              
-              Examples: "Process", "Technical", "Business", "Legal"
-            type: string
-          
-          context:
-            description: "Where or how this term is used."
-            type: string
-          
-          examples:
-            description: "Usage examples."
-            type: array
-            items:
-              type: string
-          
-          relatedTerms:
-            description: |
-              Related glossary terms (references to other TM### IDs).
-            type: array
-            items:
-              $ref: "../defs/refs.defs.yaml#/$defs/TermRef"
-          
-          source:
-            description: "Source or authority for the definition."
-            type: string
-
-          reviewStatus:
-            description: |
-              Whether a reviewer approved the modelling decision behind this term.
-              Absent means not specified, never accepted.
-            $ref: "../defs/shared.defs.yaml#/$defs/ReviewStatus"
-
-          derivedFrom:
-            description: |
-              Insights that support or justify this definition.
-              Links the term back to the knowledge that informed it.
-            type: array
-            items:
-              $ref: "../defs/refs.defs.yaml#/$defs/InsightRef"
-          
-          tags:
-            description: "Tags for filtering."
-            type: array
-            items:
-              type: string
+        $ref: "../types/knowledge.types.yaml#/$defs/Term"
   
   categories:
     description: |

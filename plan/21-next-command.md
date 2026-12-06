@@ -71,8 +71,9 @@ visibly fail, resolve scope through `derivedFrom` and `related` instead.
 
 ## Who has to move
 
-Recorded, never inferred. `custom.answeredBy` carries it — an actor id where
-the person is modelled, their name where they are not.
+Recorded, never inferred. `answeredBy` on the insight carries it — an actor id
+where the person is modelled, their name where they are not. Workspaces written
+before the field existed kept it in `custom.answeredBy`, which is still read.
 
 Inference from a source's participants was tried against a real workspace and
 fails in both directions. Ten of twenty-two deferred claims came from sessions

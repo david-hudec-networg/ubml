@@ -11,7 +11,7 @@ import type { ReferenceError, ReferenceWarning } from './semantic-validator.js';
 
 type Body = Record<string, unknown>;
 
-const isBody = (value: unknown): value is Body =>
+export const isBody = (value: unknown): value is Body =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
 const entriesOf = (value: unknown): [string, Body][] =>
@@ -23,7 +23,7 @@ const idsOf = (value: unknown): string[] =>
   Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string') : [];
 
 /** A process wherever it is written, with the steps it owns. */
-interface ProcessInView {
+export interface ProcessInView {
   id: string;
   /** Path segments from the document root to the process. */
   at: string[];
@@ -39,7 +39,7 @@ function collectSteps(steps: unknown, into: Map<string, Body>): void {
   }
 }
 
-function collectProcesses(content: unknown): ProcessInView[] {
+export function collectProcesses(content: unknown): ProcessInView[] {
   const found: ProcessInView[] = [];
   const visit = (processes: unknown, at: string[]): void => {
     for (const [id, body] of entriesOf(processes)) {

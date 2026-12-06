@@ -26,6 +26,12 @@ description: |
   - risk: A risk or vulnerability identified
   - assumption: Something assumed to be true but not verified
   - constraint: A limitation or boundary condition
+
+  HOW MANY FILES?
+  Insights are a shared catalog: one body of knowledge for the whole workspace,
+  which the model and other insights refer to. It can be split into several
+  files by business area; insight ids stay unique across the workspace,
+  whichever file holds them.
   
   FILE NAMING: *.insights.ubml.yaml
   Examples:

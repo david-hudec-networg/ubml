@@ -122,7 +122,7 @@ UBML scheduling dependencies map to standard project management notation (CPM/PE
 | **Task calendars** | Per-task working calendars. | No calendar model (see BPSim gap). | **Medium** |
 | **Resource calendars** | Per-resource availability schedules. | Only `ResourcePool.hoursPerDay` — no day-by-day availability. | **Medium** |
 | **Summary tasks (WBS)** | Hierarchical task breakdown with roll-up. | UBML process hierarchy (L1–L4) and phases partially cover this, but UBML doesn't roll up duration/cost through the hierarchy. | **Low** |
-| **Task dependencies across projects** | Cross-project links in multi-project portfolios. | UBML cross-process links exist but don't carry scheduling semantics across workspace boundaries. | **Low** |
+| **Task dependencies across projects** | Cross-project links in multi-project portfolios. | UBML links stay inside one process; processes reach each other through a step's `calls`, which carry no scheduling semantics across workspace boundaries. | **Low** |
 
 ---
 

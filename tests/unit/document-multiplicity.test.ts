@@ -1,0 +1,101 @@
+/**
+ * How many files each kind of document is held in.
+ *
+ * The validator keeps the rule in DOCUMENT_MULTIPLICITY, and the descriptions of
+ * the document schemas say it to a reader of `ubml schema <type>` and
+ * `ubml help <type>`. A change to one has to reach the other, and what a
+ * description says the validator keeps has to be something it does keep.
+ */
+
+import { describe, it, expect } from 'vitest';
+import { documentSchemas } from '../../src/generated/bundled.js';
+import { parse } from '../../src/parser.js';
+import {
+  DOCUMENT_MULTIPLICITY,
+  validateDocuments,
+  validateWorkspaceStructure,
+} from '../../src/semantic-validator.js';
+import type { DocumentType } from '../../src/metadata.js';
+
+const described = (type: string) =>
+  ((documentSchemas as unknown as Record<string, { description: string }>)[type].description as string).replace(/\s+/g, ' ');
+
+function docs(...files: [string, string][]) {
+  return files.map(([name, body]) => {
+    const result = parse(`ubml: "1.4"\n${body}`, name);
+    if (!result.document) throw new Error('fixture did not parse: ' + name);
+    return result.document;
+  });
+}
+
+const ACTOR = (id: string) => `actors:\n  ${id}:\n    name: Clerk\n    type: role\n    kind: human\n`;
+const ENTITY = (id: string) => `entities:\n  ${id}:\n    name: Order\n`;
+const INSIGHT = (id: string) => `insights:\n  ${id}:\n    text: Orders wait for approval.\n`;
+const STRATEGY = 'valueStreams:\n  VS00001:\n    name: Deliver orders\n';
+const GLOSSARY = 'terms:\n  TM00001:\n    term: Site\n    definition: A place.\n';
+
+/** A kind of document held as a catalog, the body of a file that defines one id of it, and the prefix of its ids. */
+const CATALOGS: [string, (id: string) => string, string][] = [
+  ['actors', ACTOR, 'AC'],
+  ['entities', ENTITY, 'EN'],
+  ['insights', INSIGHT, 'IN'],
+];
+
+describe('what the descriptions say about how many files', () => {
+  it.each([
+    ['glossary', 'singleton', 'One glossary per workspace'],
+    ['strategy', 'singleton', 'One strategy per workspace'],
+    ['actors', 'catalog', 'Actors are a shared catalog: one set for the whole workspace'],
+    ['entities', 'catalog', 'Entities are a shared catalog: one information model for the whole workspace'],
+    ['insights', 'catalog', 'Insights are a shared catalog: one body of knowledge for the whole workspace'],
+    ['metrics', 'catalog', 'Metrics are a shared catalog: one set of definitions for the whole workspace'],
+    ['process', 'multiple', 'One process per file'],
+  ] as [DocumentType, string, string][])('%s is %s in the validator, and the description says so', (type, multiplicity, sentence) => {
+    expect(DOCUMENT_MULTIPLICITY[type]).toBe(multiplicity);
+    expect(described(type)).toContain(sentence);
+  });
+
+  it.each([
+    ['actors', 'business area'],
+    ['entities', 'business area'],
+    ['insights', 'business area'],
+    ['metrics', 'initiative'],
+  ])('%s can be split into files by %s, with ids unique across the workspace', (type, by) => {
+    expect(described(type)).toContain(`split into several files by ${by}`);
+    expect(described(type)).toContain('ids stay unique across the workspace, whichever file holds them');
+  });
+
+  it('says a process file is grouped with others by business area, not by kind of element', () => {
+    expect(described('process')).toContain('Group the files by business area (customer-service, order-management), not by kind of element.');
+  });
+});
+
+describe('what the validator does with the files', () => {
+  it.each([
+    ['glossary', GLOSSARY],
+    ['strategy', STRATEGY],
+  ])('warns about a second %s file, as the description says', (type, body) => {
+    const result = validateWorkspaceStructure(docs([`one.${type}.ubml.yaml`, body], [`two.${type}.ubml.yaml`, body]));
+
+    const warning = result.warnings.find((w) => w.code === 'ubml/multiple-singleton');
+    expect(warning?.message).toContain(type);
+  });
+
+  it.each(CATALOGS)('takes a %s catalog split into files without a word, while ids differ', (type, body, prefix) => {
+    const files = docs(
+      [`sales.${type}.ubml.yaml`, body(`${prefix}00001`)],
+      [`operations.${type}.ubml.yaml`, body(`${prefix}00002`)],
+    );
+
+    expect(validateWorkspaceStructure(files).warnings.map((w) => w.code)).not.toContain('ubml/multiple-singleton');
+    expect(validateDocuments(files).errors).toEqual([]);
+  });
+
+  it.each(CATALOGS)('refuses an id that two %s files both define', (type, body, prefix) => {
+    const id = `${prefix}00001`;
+    const result = validateDocuments(docs([`sales.${type}.ubml.yaml`, body(id)], [`operations.${type}.ubml.yaml`, body(id)]));
+
+    expect(result.errors.map((e) => e.code)).toEqual(['ubml/duplicate-id']);
+    expect(result.errors[0].message).toContain(id);
+  });
+});

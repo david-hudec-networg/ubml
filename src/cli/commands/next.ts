@@ -287,7 +287,8 @@ export function nextCommand(): Command {
       'after',
       [
         '',
-        'Who answers a claim is read from its custom.answeredBy; it is never inferred.',
+        'Who answers a claim is read from its answeredBy; it is never inferred.',
+        'Workspaces that kept it in custom.answeredBy are still read.',
         'Sources with no linksChecked are listed, lowest SR id first, with the ubml related command that checks them.',
         '',
         'Examples:',

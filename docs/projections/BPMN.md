@@ -141,7 +141,7 @@ This is the reverse direction: what a BPMN model can express that has no good UB
 |-------------|-------------|----------|
 | **Choreography Diagram** | Models the sequence of message exchanges between participants as a first-class diagram type. Each choreography task names two participants and a message. | UBML has no inter-organization protocol model. Handoff steps model point-to-point exchanges but not the multi-party choreography contract. |
 | **Conversation Diagram** | High-level view of message groups (conversations) between pools. | No equivalent. UBML processes are flow-centric, not message-centric. |
-| **Collaboration Diagram (multi-pool)** | Multiple independent pools with Message Flows connecting them. | UBML processes live in separate files. Cross-process links exist but are step-to-step references, not pool-to-pool message flows. The *topology* of a multi-pool collaboration cannot be modeled as a single UBML artifact. |
+| **Collaboration Diagram (multi-pool)** | Multiple independent pools with Message Flows connecting them. | UBML processes live in separate files and reach each other through a step's `calls`, not through links, and not as pool-to-pool message flows. The *topology* of a multi-pool collaboration cannot be modeled as a single UBML artifact. |
 
 **Workaround:** Model each participant's process separately. Use `Step.kind: handoff` and `Step.messages` to indicate cross-process communication. Accept that the choreography view is a rendering concern, not a modeling concern.
 

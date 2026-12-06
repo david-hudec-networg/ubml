@@ -1,10 +1,11 @@
 # ============================================================================
 # UBML Knowledge Types Schema
 # ============================================================================
-# Defines Sources and Insights for the knowledge capture layer.
+# Defines Sources, Insights and glossary Terms for the knowledge capture layer.
 #
 # Sources catalog where information comes from (interviews, meetings, etc.)
 # Insights capture atomic derived knowledge extracted from sources.
+# Terms name the meanings the model keeps, one word for each.
 # Together they form the "Knowledge Layer" (Layer 2 in workspace anatomy).
 # ============================================================================
 
@@ -12,10 +13,11 @@ $schema: "https://json-schema.org/draft/2020-12/schema"
 $id: "https://ubml.talxis.com/schemas/1.4/types/knowledge.types.yaml"
 title: "UBML Knowledge Types"
 description: |
-  Knowledge layer types: Sources and Insights.
+  Knowledge layer types: Sources, Insights and Terms.
   
   Sources catalog where information comes from.
   Insights are atomic derived knowledge with baked-in context.
+  Terms name the meanings the model keeps, one word for each.
   Model elements link back via derivedFrom for full traceability.
 
 $defs:
@@ -233,6 +235,10 @@ $defs:
           needs somebody who was not in the room. Tooling that offers the next
           unreviewed claim skips it; tooling that reports what is outstanding
           counts it separately.
+
+          Accounts that conflict are expected. They are tracked here, in the
+          knowledge layer, not rejected: each stays an insight, `disputed`,
+          until the conflict is settled.
         type: string
         enum: [proposed, validated, disputed, deferred, retired]
         default: proposed
@@ -298,13 +304,22 @@ $defs:
       about:
         description: |
           What or who this insight is about.
-          References to actors, entities, or processes.
+          References to actors, entities, processes, or glossary terms.
+
+          Name a glossary term when the claim is about how people use a word,
+          together with the element they actually mean by it.
+
+          Example: "Planners say 'site' for a customer's delivery address,
+          the warehouse says it for a depot" is about the word and about each
+          thing it is used for:
+            about: [TM00004, EN00002, EN00005]
         type: array
         items:
           oneOf:
             - $ref: "../defs/refs.defs.yaml#/$defs/ActorRef"
             - $ref: "../defs/refs.defs.yaml#/$defs/EntityRef"
             - $ref: "../defs/refs.defs.yaml#/$defs/ProcessRef"
+            - $ref: "../defs/refs.defs.yaml#/$defs/TermRef"
       
       quote:
         description: |
@@ -400,3 +415,120 @@ $defs:
       custom:
         description: "User-defined custom fields."
         $ref: "../defs/shared.defs.yaml#/$defs/CustomFields"
+
+  # ==========================================================================
+  # TERM
+  # ==========================================================================
+
+  Term:
+    description: |
+      A glossary term: the word the model uses for one meaning, and its definition.
+
+      The rules for a glossary as a whole are on the glossary document and on
+      its `terms`.
+    type: object
+    additionalProperties: false
+    required: [term, definition]
+    properties:
+      term:
+        description: |
+          The word the model uses for this meaning.
+
+          Elements of the model are named with it, so the model and the
+          glossary use one word for one thing. Other words for the thing
+          are `aliases`; the preferred word in each language is in
+          `translations`.
+        type: string
+
+      definition:
+        description: |
+          Clear, concise definition of the term.
+
+          It states the one meaning the model keeps for the term.
+        type: string
+
+      aliases:
+        description: |
+          Other words for the same thing, in any language.
+
+          Alternative names and abbreviations. The preferred word in each
+          language goes in `translations`, not here.
+
+          A word another group uses for something else is not an alias:
+          record it as an insight about the term.
+        type: array
+        items:
+          type: string
+
+      translations:
+        description: |
+          The preferred word for this term in each other language.
+
+          Keyed by language code: two or three lowercase letters, with an
+          uppercase region after a hyphen where it matters (`de`, `fr`,
+          `pt-BR`). The value is the word, never empty.
+
+          `term` is the word the model uses; this is what the same thing is
+          called in another language. A language with no entry has no
+          preferred word recorded. Other words for the thing, in any
+          language, are `aliases`.
+
+          Example:
+            translations:
+              de: "Standort"
+              fr: "Site"
+        type: object
+        additionalProperties: false
+        patternProperties:
+          "^[a-z]{2,3}(-[A-Z]{2})?$":
+            description: "The preferred word for the term in this language."
+            type: string
+            minLength: 1
+
+      category:
+        description: |
+          Category for grouping terms.
+
+          Examples: "Process", "Technical", "Business", "Legal"
+        type: string
+
+      context:
+        description: "Where or how this term is used."
+        type: string
+
+      examples:
+        description: "Usage examples."
+        type: array
+        items:
+          type: string
+
+      relatedTerms:
+        description: |
+          Related glossary terms (references to other TM### IDs).
+        type: array
+        items:
+          $ref: "../defs/refs.defs.yaml#/$defs/TermRef"
+
+      source:
+        description: "Source or authority for the definition."
+        type: string
+
+      reviewStatus:
+        description: |
+          Whether a reviewer approved the modelling decision behind this term.
+          Absent means not specified, never accepted.
+        $ref: "../defs/shared.defs.yaml#/$defs/ReviewStatus"
+
+      derivedFrom:
+        description: |
+          Insights that support or justify this definition.
+          Links the term back to the knowledge that informed it.
+        type: array
+        items:
+          $ref: "../defs/refs.defs.yaml#/$defs/InsightRef"
+
+      tags:
+        description: "Tags for filtering."
+        type: array
+        items:
+          type: string

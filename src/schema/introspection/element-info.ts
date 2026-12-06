@@ -61,12 +61,15 @@ export function getElementTypeInfo(elementType: string): ElementTypeInfo | undef
         const properties = (defSchema.properties ?? {}) as Record<string, Record<string, unknown>>;
         const required = (defSchema.required ?? []) as string[];
 
+        // A property's description is kept whole: what it is for, how to use it
+        // and the example are all there, and cutting it to its first line left
+        // a reader of `ubml schema <type> --properties` with the summary only.
         const props: PropertyInfo[] = [];
         for (const [propName, propSchema] of Object.entries(properties)) {
           props.push({
             name: propName,
             type: getTypeString(propSchema),
-            description: (propSchema.description as string)?.split('\n')[0] ?? '',
+            description: (propSchema.description as string) ?? '',
             required: required.includes(propName),
             enumValues: enumOf(propSchema),
             examples: propSchema.examples as unknown[] | undefined,
@@ -82,6 +85,8 @@ export function getElementTypeInfo(elementType: string): ElementTypeInfo | undef
           type: elementType,
           idPrefix,
           idPattern: `${idPrefix}#####`,
+          // The element's own description stays its first line: the help topic
+          // list prints it beside the topic name, one line each.
           description: (defSchema.description as string)?.split('\n')[0] ?? '',
           properties: props,
           requiredProperties: required,
