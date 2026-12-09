@@ -18,6 +18,7 @@ import {
   getDocumentHeader,
   getSectionComment,
 } from '../../../templates.js';
+import { createDocumentYaml } from '../../../schema/index.js';
 import { formatDisplayName, generateSectionItems } from './items.js';
 
 /**
@@ -119,6 +120,8 @@ export function generateSectionYaml(
  * Uses schema-derived metadata for property info and comments.
  */
 export function createCommentedTemplate(type: DocumentType, name: string, startAt: (prefix: IdPrefix) => number): string {
+  // The workspace's sections hold settings, not elements keyed by id.
+  if (type === 'workspace') return createDocumentYaml(type, { name: formatDisplayName(name) });
   const templateInfo = TEMPLATE_DATA[type];
   if (!templateInfo || templateInfo.sections.length === 0) {
     // Fallback to minimal document from schema
