@@ -10,7 +10,7 @@ import { Command } from 'commander';
 import chalk from 'chalk';
 import { existsSync, writeFileSync, readdirSync, mkdirSync } from 'fs';
 import { join, resolve, basename, dirname, relative, sep } from 'path';
-import { findWorkspaceFile, getIdCachePath, nextIdNumber, readIdStats, scanWorkspaceIds, syncedFrom, syncIdStats } from '../../../node/id-scanner';
+import { findWorkspaceFile, getIdCachePath, nextIdNumber, readIdStats, scanWorkspaceIds, skippedNote, syncedFrom, syncIdStats } from '../../../node/id-scanner';
 import {
   getDocumentTypeInfo,
   getSuggestedNextStep,
@@ -136,7 +136,10 @@ function workspaceRoot(dir: string): string | undefined {
  * the id cache. The file being overwritten does not count, so --force keeps its ids.
  */
 function sampleIdStarts(root: string, overwritten: string): (prefix: IdPrefix) => number {
-  const { idsByPrefix } = scanWorkspaceIds(root, overwritten);
+  const scan = scanWorkspaceIds(root, overwritten);
+  const note = skippedNote(scan, root);
+  if (note) console.error(chalk.yellow(note));
+  const { idsByPrefix } = scan;
   return (prefix) =>
     nextIdNumber([...(idsByPrefix.get(prefix) ?? [])].reduce((max, id) => Math.max(max, parseIdNumber(id) ?? 0), 0));
 }

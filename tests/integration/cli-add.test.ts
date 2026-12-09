@@ -392,6 +392,15 @@ describe('CLI Add Command', () => {
       expect(nextId('PR')).toBe('PR00030');
     });
 
+    it('names a file it could not read wherever it counts ids', () => {
+      writeFileSync(join(tempDir, 'broken.process.ubml.yaml'), 'processes: [PR00500');
+      const note = 'Could not read broken.process.ubml.yaml, so the ids in it are not counted. Run ubml validate broken.process.ubml.yaml to see why.';
+
+      expect(ubml(['nextid', 'PR'], tempDir).output).toContain(note);
+      expect(ubml(['add', 'process', 'shipping'], tempDir).output).toContain(note);
+      expect(ubml(['syncids'], tempDir).output).toContain(note);
+    });
+
     it('numbers a file in a workspace nested inside this one after the ids of both', () => {
       runUbml('add process billing');
       runUbml('init inner --minimal --force');

@@ -8,7 +8,7 @@
  */
 
 import { readdirSync, readFileSync, writeFileSync, existsSync, mkdirSync } from 'fs';
-import { join, relative } from 'path';
+import { join, relative, sep } from 'path';
 import { parse as parseYaml } from 'yaml';
 import {
   ID_CONFIG,
@@ -36,6 +36,8 @@ export interface WorkspaceIdScan {
   totalCount: number;
   /** Files scanned */
   filesScanned: number;
+  /** Files and folders that could not be read, so the ids in them are not counted */
+  skipped: string[];
 }
 
 /**
@@ -196,6 +198,7 @@ export function scanWorkspaceIds(dir: string, skip?: string): WorkspaceIdScan {
   const idsByPrefix = new Map<IdPrefix, Set<string>>();
   let totalCount = 0;
   let filesScanned = 0;
+  const skipped: string[] = [];
 
   // Initialize empty sets for all prefixes
   for (const prefix of Object.keys(ID_PREFIXES) as IdPrefix[]) {
@@ -227,18 +230,36 @@ export function scanWorkspaceIds(dir: string, skip?: string): WorkspaceIdScan {
             }
             filesScanned++;
           } catch {
-            // Skip files that can't be parsed
+            skipped.push(fullPath);
           }
         }
       }
-    } catch {
-      // Directory doesn't exist or can't be read
+    } catch (error) {
+      // The folder asked for holds no ids if it is not there; any other that cannot be read may.
+      if (currentDir !== dir || (error as { code?: string }).code !== 'ENOENT') skipped.push(currentDir);
     }
   }
 
   scanDirectory(dir);
 
-  return { idsByPrefix, totalCount, filesScanned };
+  return { idsByPrefix, totalCount, filesScanned, skipped };
+}
+
+/**
+ * What to tell a reader about the files and folders a scan of dir could not read,
+ * or nothing when it read them all. Each is named by its path in dir, but dir
+ * itself and the file to run ubml validate on by their path from cwd.
+ */
+export function skippedNote(scan: WorkspaceIdScan, dir: string, cwd: string = process.cwd()): string | undefined {
+  if (scan.skipped.length === 0) return undefined;
+  const shown = (path: string, from: string): string => relative(from, path).split(sep).join('/') || '.';
+  const names = scan.skipped.map((path) => shown(path, path === dir ? cwd : dir)).join(', ');
+  const them = scan.skipped.length === 1 ? 'it' : 'them';
+  // ubml validate says why a file could not be read, and nothing about a folder.
+  const files = scan.skipped.filter((path) => path.endsWith('.ubml.yaml')).map((path) => shown(path, cwd));
+  const file = files.length === 1 && (/\s/.test(files[0]) ? `"${files[0]}"` : files[0]);
+  const why = file ? ` Run ubml validate ${file} to see why.` : files.length > 0 ? ' Run ubml validate on each file to see why.' : '';
+  return `Could not read ${names}, so the ids in ${them} are not counted.${why}`;
 }
 
 /**

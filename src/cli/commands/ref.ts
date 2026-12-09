@@ -20,7 +20,7 @@ import {
   parseIdNumber,
   type IdPrefix,
 } from '../../metadata.js';
-import { scanWorkspaceIds, getNextAvailableId, readIdStats, syncIdStats } from '../../node/id-scanner';
+import { scanWorkspaceIds, getNextAvailableId, readIdStats, syncIdStats, skippedNote } from '../../node/id-scanner';
 import { header, subheader, dim, highlight, code } from '../formatters/text';
 
 // =============================================================================
@@ -152,6 +152,8 @@ function showNextId(prefix: string, options: { dir?: string; scan?: boolean }): 
     // Scan workspace for existing IDs
     const scan = scanWorkspaceIds(dir);
     const existingIds = scan.idsByPrefix.get(idPrefix) ?? new Set();
+    const note = skippedNote(scan, dir);
+    if (note) console.error(chalk.yellow(note));
     
     if (scan.filesScanned === 0) {
       console.log(dim(`  (No UBML files found in workspace)`));
@@ -283,7 +285,10 @@ function doSyncIds(options: { dir: string }): void {
   const existingStats = readIdStats(dir);
   
   // Sync from files
-  const newStats = syncIdStats(dir);
+  const scan = scanWorkspaceIds(dir);
+  const note = skippedNote(scan, dir);
+  if (note) console.error(chalk.yellow(note));
+  const newStats = syncIdStats(dir, scan);
   
   if (!newStats) {
     console.error(chalk.red('No workspace file found in: ' + dir));
