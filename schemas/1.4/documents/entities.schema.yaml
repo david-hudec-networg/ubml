@@ -28,8 +28,10 @@ description: |
 
   HOW MANY FILES?
   Entities are a shared catalog: one information model for the whole workspace,
-  which every process draws on. It can be split into several files by business
-  area; entity ids stay unique across the workspace, whichever file holds them.
+  which every process draws on, held in one file until it grows too big to read
+  in one go. It is then split into several files by business domain, never by
+  sprint, source, system or whatever subject arrived first; entity ids stay
+  unique across the workspace, whichever file holds them.
   
   FILE NAMING: *.entities.ubml.yaml
   Examples:

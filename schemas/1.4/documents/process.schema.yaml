@@ -25,8 +25,8 @@ description: |
 
   HOW MANY FILES?
   One process per file, so that a file can be understood in a single reading.
-  Group the files by business area (customer-service, order-management), not
-  by kind of element.
+  A workspace starts with the process.ubml.yaml that `ubml init` writes, and
+  each further process gets a file of its own, named for it.
   
   FILE NAMING: *.process.ubml.yaml
   Examples:

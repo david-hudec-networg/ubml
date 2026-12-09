@@ -31,6 +31,7 @@ function docs(...files: [string, string][]) {
 const ACTOR = (id: string) => `actors:\n  ${id}:\n    name: Clerk\n    type: role\n    kind: human\n`;
 const ENTITY = (id: string) => `entities:\n  ${id}:\n    name: Order\n`;
 const INSIGHT = (id: string) => `insights:\n  ${id}:\n    text: Orders wait for approval.\n`;
+const SOURCE = (id: string) => `sources:\n  ${id}:\n    name: Kickoff interview\n`;
 const STRATEGY = 'valueStreams:\n  VS00001:\n    name: Deliver orders\n';
 const GLOSSARY = 'terms:\n  TM00001:\n    term: Site\n    definition: A place.\n';
 
@@ -39,6 +40,7 @@ const CATALOGS: [string, (id: string) => string, string][] = [
   ['actors', ACTOR, 'AC'],
   ['entities', ENTITY, 'EN'],
   ['insights', INSIGHT, 'IN'],
+  ['sources', SOURCE, 'SR'],
 ];
 
 describe('what the descriptions say about how many files', () => {
@@ -50,23 +52,28 @@ describe('what the descriptions say about how many files', () => {
     ['insights', 'catalog', 'Insights are a shared catalog: one body of knowledge for the whole workspace'],
     ['metrics', 'catalog', 'Metrics are a shared catalog: one set of definitions for the whole workspace'],
     ['process', 'multiple', 'One process per file'],
+    ['sources', 'multiple', 'Sources are one catalog for the whole workspace'],
   ] as [DocumentType, string, string][])('%s is %s in the validator, and the description says so', (type, multiplicity, sentence) => {
     expect(DOCUMENT_MULTIPLICITY[type]).toBe(multiplicity);
     expect(described(type)).toContain(sentence);
   });
 
-  it.each([
-    ['actors', 'business area'],
-    ['entities', 'business area'],
-    ['insights', 'business area'],
-    ['metrics', 'initiative'],
-  ])('%s can be split into files by %s, with ids unique across the workspace', (type, by) => {
-    expect(described(type)).toContain(`split into several files by ${by}`);
+  it('gives each further process a file of its own', () => {
+    expect(described('process')).toContain('each further process gets a file of its own, named for it');
+  });
+
+  it.each(['actors', 'entities', 'metrics'])('%s is split by business domain once its file outgrows a reading', (type) => {
+    expect(described(type)).toContain('until it grows too big to read in one go');
+    expect(described(type)).toContain('split into several files by business domain, never by');
+  });
+
+  it.each(['actors', 'entities', 'metrics'])('%s keeps its ids unique across the files it is split into', (type) => {
     expect(described(type)).toContain('ids stay unique across the workspace, whichever file holds them');
   });
 
-  it('says a process file is grouped with others by business area, not by kind of element', () => {
-    expect(described('process')).toContain('Group the files by business area (customer-service, order-management), not by kind of element.');
+  it.each(['sources', 'insights'])('%s stay in one file and carry topic tags instead of a filename prefix', (type) => {
+    expect(described(type)).toContain('held in one file however large it grows');
+    expect(described(type)).toContain('topic tags instead of a filename prefix');
   });
 });
 

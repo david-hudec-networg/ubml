@@ -26,9 +26,11 @@ description: |
   - Continuous improvement
 
   HOW MANY FILES?
-  Metrics are a shared catalog: one set of definitions for the whole workspace.
-  It can be split into several files by initiative; metric ids stay unique
-  across the workspace, whichever file holds them.
+  Metrics are a shared catalog: one set of definitions for the whole workspace,
+  held in one file until it grows too big to read in one go. It is then split
+  into several files by business domain, never by initiative, sprint, source,
+  system or whatever subject arrived first; metric ids stay unique across the
+  workspace, whichever file holds them.
   
   FILE NAMING: *.metrics.ubml.yaml
   Examples:

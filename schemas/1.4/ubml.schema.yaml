@@ -46,7 +46,12 @@ description: |
   
   FILE TYPES:
   
-  For modular projects, use separate files with these patterns:
+  A workspace starts with one file per document type, as `ubml init` writes
+  them (process.ubml.yaml, actors.ubml.yaml, ...). Each further process gets
+  a file of its own (order-fulfillment.process.ubml.yaml), any other model
+  file is split by business domain (billing.entities.ubml.yaml) once it is
+  too big to read in one go, and sources, insights, the glossary and the
+  strategy stay one file each. Each file's name ends in its type:
   
   ┌────────────────────────────────┬────────────────────────────────────────┐
   │ File Pattern                   │ Purpose                                │

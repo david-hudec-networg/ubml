@@ -29,15 +29,12 @@ description: |
 
   HOW MANY FILES?
   Insights are a shared catalog: one body of knowledge for the whole workspace,
-  which the model and other insights refer to. It can be split into several
-  files by business area; insight ids stay unique across the workspace,
-  whichever file holds them.
+  which the model and other insights refer to, held in one file however large
+  it grows. An insight carries topic tags instead of a filename prefix, and
+  `ubml show --tag <tag>` lists everything that carries a tag.
   
   FILE NAMING: *.insights.ubml.yaml
-  Examples:
-    - insights.ubml.yaml
-    - order-mgmt.insights.ubml.yaml
-    - customer-feedback.insights.ubml.yaml
+  Example: insights.ubml.yaml
 
 # CLI metadata - structured data for tooling
 x-ubml-cli:
