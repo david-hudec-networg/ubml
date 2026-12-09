@@ -321,7 +321,7 @@ $defs:
       Example:
         observations:
           - type: duration
-            step: ST005
+            step: ST00005
             metric: processingTime
             value: "4.5h"
             observedAt: "2024-01-15"

@@ -123,11 +123,11 @@ properties:
     description: |
       Product definitions, keyed by product ID.
       
-      Product IDs follow the PD### pattern (e.g., PD001, PD002).
+      Product IDs follow the PD### pattern (e.g., PD00001, PD00002).
       
       Example:
         products:
-          PD001:
+          PD00001:
             name: "Enterprise License"
             category: software
             lifecycle: maturity
@@ -142,11 +142,11 @@ properties:
     description: |
       Service definitions, keyed by service ID.
       
-      Service IDs follow the SV### pattern (e.g., SV001, SV002).
+      Service IDs follow the SV### pattern (e.g., SV00001, SV00002).
       
       Example:
         services:
-          SV001:
+          SV00001:
             name: "Implementation Services"
             type: professional
             deliveryModel: hybrid
@@ -161,14 +161,14 @@ properties:
     description: |
       Portfolio definitions, keyed by portfolio ID.
       
-      Portfolio IDs follow the PF### pattern (e.g., PF001, PF002).
+      Portfolio IDs follow the PF### pattern (e.g., PF00001, PF00002).
       
       Example:
         portfolios:
-          PF001:
+          PF00001:
             name: "Enterprise Product Line"
             type: product
-            products: [PD001, PD002, PD003]
+            products: [PD00001, PD00002, PD00003]
     type: object
     additionalProperties: false
     patternProperties:

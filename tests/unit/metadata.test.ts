@@ -9,7 +9,7 @@
 
 import { describe, it, expect } from 'vitest';
 import { SCHEMA_VERSION } from '../../src/constants.js';
-import { documentSchemas, refsDefsSchema, typeSchemas } from '../../src/generated/bundled.js';
+import { documentSchemas, primitivesDefsSchema, refsDefsSchema, rootSchema, sharedDefsSchema, typeSchemas } from '../../src/generated/bundled.js';
 import { parse, validate } from '../../src/index.js';
 import {
   REFERENCE_FIELDS,
@@ -187,6 +187,18 @@ describe('Generated Metadata', () => {
 
       expect(used).toContain('LocationRef');
       expect([...used].filter((name) => !keyed.has(defs[name]?.pattern?.match(/^\^([A-Z]+)\\d/)?.[1] ?? ''))).toEqual([]);
+    });
+
+    it('writes every id in the schemas with five digits or more, as the id patterns require', () => {
+      const strings = (node: unknown): string[] => {
+        if (typeof node === 'string') return [node];
+        if (!node || typeof node !== 'object') return [];
+        return Object.entries(node).flatMap(([key, value]) => [key, ...strings(value)]);
+      };
+      const short = new RegExp(`\\b(${Object.keys(ID_PREFIXES).join('|')})\\d{1,4}\\b`, 'g');
+      const text = strings([rootSchema, documentSchemas, typeSchemas, refsDefsSchema, primitivesDefsSchema, sharedDefsSchema]).join('\n');
+
+      expect(text.match(short)).toBeNull();
     });
 
     it('registers locations, ROI analyses and mining sources under the prefixes their sections are keyed by', () => {

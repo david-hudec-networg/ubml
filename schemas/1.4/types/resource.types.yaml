@@ -80,11 +80,11 @@ $defs:
       
       Example:
         name: "Delivery Crew"
-        actor: AC010  # Delivery Driver role
+        actor: AC00010  # Delivery Driver role
         capacity: 5
         hoursPerDay: 8
         skills: [SK00001]  # HGV License
-        equipment: [EQ00001, EQ00002, EQ003, EQ004, EQ005]  # 5 trucks
+        equipment: [EQ00001, EQ00002, EQ00003, EQ00004, EQ00005]  # 5 trucks
     type: object
     additionalProperties: false
     required: [name, actor]

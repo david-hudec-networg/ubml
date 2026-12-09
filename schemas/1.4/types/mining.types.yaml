@@ -49,12 +49,12 @@ $defs:
       
       Pattern mapping:
         - activity: "Approve*"
-          step: ST005
+          step: ST00005
           type: pattern
       
       Group mapping (multiple activities → one step):
         - activity: ["Review Level 1", "Review Level 2", "Final Review"]
-          step: ST010
+          step: ST00010
           type: group
     type: object
     additionalProperties: false
@@ -207,7 +207,7 @@ $defs:
       
       EXAMPLE - CSV Source:
       
-        MS001:
+        MS00001:
           name: "SAP Order Log Export"
           description: "Monthly export from SAP order processing"
           type: csv

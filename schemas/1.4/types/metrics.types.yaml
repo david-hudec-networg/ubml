@@ -360,7 +360,7 @@ $defs:
       
       EXAMPLE:
       
-        ROI001:
+        ROI00001:
           name: "Process Automation Business Case"
           description: "ROI analysis for automating order processing"
           analysisPeriod: 36

@@ -85,7 +85,7 @@ $defs:
       
       Entities are core business objects like Order, Customer, Contract.
       
-      Examples: EN00001, EN015, EN0000100
+      Examples: EN00001, EN00015, EN00100
     type: string
     pattern: "^EN\\d{5,}$"
     examples:
@@ -108,7 +108,7 @@ $defs:
       - Forms, contracts, reports, invoices
       - Files, templates, signed documents
       
-      Examples: DC001, DC010, DC100
+      Examples: DC00001, DC00010, DC00100
     type: string
     pattern: "^DC\\d{5,}$"
     x-ubml:
@@ -127,7 +127,7 @@ $defs:
       - Certifications (HGV license, crane operator)
       - Competencies (negotiation, technical review)
       
-      Examples: SK00001, SK010, SK100
+      Examples: SK00001, SK00010, SK00100
     type: string
     pattern: "^SK\\d{5,}$"
     x-ubml:
@@ -144,7 +144,7 @@ $defs:
       
       Services are offerings in the service catalog.
       
-      Examples: SV001, SV010, SV100
+      Examples: SV00001, SV00010, SV00100
     type: string
     pattern: "^SV\\d{5,}$"
     x-ubml:
@@ -161,7 +161,7 @@ $defs:
       
       Scenarios define simulation configurations for what-if analysis.
       
-      Examples: SC00001, SC010, SC100
+      Examples: SC00001, SC00010, SC00100
     type: string
     pattern: "^SC\\d{5,}$"
     x-ubml:
@@ -178,7 +178,7 @@ $defs:
       
       Hypotheses are nodes in the SCQH hypothesis tree.
       
-      Examples: HY00001, HY010, HY100
+      Examples: HY00001, HY00010, HY00100
     type: string
     pattern: "^HY\\d{5,}$"
     x-ubml:
@@ -195,7 +195,7 @@ $defs:
 
       A tree carries the SCQH framing its hypothesis nodes hang from.
 
-      Examples: HT00001, HT010, HT100
+      Examples: HT00001, HT00010, HT00100
     type: string
     pattern: "^HT\\d{5,}$"
     x-ubml:
@@ -259,7 +259,7 @@ $defs:
       
       KPIs are key performance indicators with targets.
       
-      Examples: KP00001, KP010, KP100
+      Examples: KP00001, KP00010, KP00100
     type: string
     pattern: "^KP\\d{5,}$"
     x-ubml:
@@ -315,7 +315,7 @@ $defs:
       
       Capabilities describe what the organization can do.
       
-      Examples: CP00001, CP010, CP100
+      Examples: CP00001, CP00010, CP00100
     type: string
     pattern: "^CP\\d{5,}$"
     x-ubml:
@@ -332,7 +332,7 @@ $defs:
       
       Value streams show end-to-end value flows across processes.
       
-      Examples: VS00001, VS010, VS100
+      Examples: VS00001, VS00010, VS00100
     type: string
     pattern: "^VS\\d{5,}$"
     x-ubml:
@@ -349,7 +349,7 @@ $defs:
       
       Products are bundled offerings to customers.
       
-      Examples: PD001, PD010, PD100
+      Examples: PD00001, PD00010, PD00100
     type: string
     pattern: "^PD\\d{5,}$"
     x-ubml:
@@ -372,7 +372,7 @@ $defs:
       
       Portfolios can be hierarchical (parent portfolios contain sub-portfolios).
       
-      Examples: PF001, PF010, PF100
+      Examples: PF00001, PF00010, PF00100
     type: string
     pattern: "^PF\\d{5,}$"
     x-ubml:
@@ -399,7 +399,7 @@ $defs:
       3. Equipment has physical location constraints
       4. Equipment has capacity/throughput characteristics
       
-      Examples: EQ00001, EQ010, EQ100
+      Examples: EQ00001, EQ00010, EQ00100
     type: string
     pattern: "^EQ\\d{5,}$"
     x-ubml:
@@ -447,7 +447,7 @@ $defs:
       - loop: repeated execution
       - opt: optional execution
       
-      Examples: BK001, BK010, BK100
+      Examples: BK00001, BK00010, BK00100
     type: string
     pattern: "^BK\\d{5,}$"
     x-ubml:
@@ -469,7 +469,7 @@ $defs:
       Phases do NOT affect execution - they're purely for visualization
       and stakeholder communication. Use blocks for execution semantics.
       
-      Examples: PH001, PH010, PH100
+      Examples: PH00001, PH00010, PH00100
     type: string
     pattern: "^PH\\d{5,}$"
     x-ubml:
@@ -505,7 +505,7 @@ $defs:
       
       Personas are stakeholder archetypes with goals and pain points.
       
-      Examples: PS001, PS010, PS100
+      Examples: PS00001, PS00010, PS00100
     type: string
     pattern: "^PS\\d{5,}$"
     x-ubml:
@@ -522,7 +522,7 @@ $defs:
       
       Resource pools group interchangeable resources for simulation.
       
-      Examples: RP00001, RP010, RP100
+      Examples: RP00001, RP00010, RP00100
     type: string
     pattern: "^RP\\d{5,}$"
     x-ubml:
@@ -539,7 +539,7 @@ $defs:
       
       Views are saved diagram configurations.
       
-      Examples: VW00001, VW010, VW100
+      Examples: VW00001, VW00010, VW00100
     type: string
     pattern: "^VW\\d{5,}$"
     x-ubml:
@@ -584,10 +584,10 @@ $defs:
       
       Examples:
         # Simple reference
-        - ref: DC001
+        - ref: DC00001
         
         # With required state
-        - ref: DC002
+        - ref: DC00002
           inState: approved
     type: object
     additionalProperties: false
@@ -616,10 +616,10 @@ $defs:
       
       Examples:
         # Simple reference (auto-advance state)
-        - ref: DC001
+        - ref: DC00001
         
         # With explicit target state (for rejection/rework)
-        - ref: DC002
+        - ref: DC00002
           toState: draft
     type: object
     additionalProperties: false

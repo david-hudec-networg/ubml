@@ -112,11 +112,11 @@ properties:
     description: |
       ROI analysis definitions, keyed by ROI ID.
       
-      ROI IDs follow the ROI### pattern (e.g., ROI001, ROI002).
+      ROI IDs follow the ROI### pattern (e.g., ROI00001, ROI00002).
       
       Example:
         roiAnalyses:
-          ROI001:
+          ROI00001:
             name: "Process Automation Business Case"
             analysisPeriod: 36
             discountRate: 0.08

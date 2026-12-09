@@ -40,7 +40,7 @@ $defs:
       Entities are structured data in systems.
       
       Example:
-        DC001:
+        DC00001:
           name: Contract Agreement
           format: pdf
           description: "Signed contract between parties"

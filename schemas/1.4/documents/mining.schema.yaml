@@ -76,11 +76,11 @@ properties:
     description: |
       Mining source definitions, keyed by source ID.
       
-      Mining source IDs follow the MS### pattern (e.g., MS001, MS002).
+      Mining source IDs follow the MS### pattern (e.g., MS00001, MS00002).
       
       Example:
         miningSources:
-          MS001:
+          MS00001:
             name: "SAP Order Log"
             type: csv
             columns:

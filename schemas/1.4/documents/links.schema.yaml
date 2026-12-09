@@ -94,8 +94,8 @@ properties:
       
       Example:
         links:
-          - from: ST015
-            to: ST101
+          - from: ST00015
+            to: ST00101
             condition: "order.approved"
             schedule:
               type: finish-to-start

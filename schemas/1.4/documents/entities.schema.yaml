@@ -110,11 +110,11 @@ properties:
     description: |
       Document definitions, keyed by document ID.
       
-      Document IDs follow the DC### pattern (e.g., DC001, DC002).
+      Document IDs follow the DC### pattern (e.g., DC00001, DC00002).
       
       Example:
         documents:
-          DC001:
+          DC00001:
             name: "Purchase Order"
             format: pdf
             requiresSignature: true
@@ -128,11 +128,11 @@ properties:
     description: |
       Location definitions, keyed by location ID.
       
-      Location IDs follow the LO### pattern (e.g., LO001, LO002).
+      Location IDs follow the LO### pattern (e.g., LO00001, LO00002).
       
       Example:
         locations:
-          LO001:
+          LO00001:
             name: "Main Warehouse"
             type: warehouse
             address: "123 Industrial Blvd"
