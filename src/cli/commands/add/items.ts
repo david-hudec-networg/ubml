@@ -139,7 +139,7 @@ export function generateProcessItems(
   // Build steps inline - processes need nested structure.
   // The ID is the key; the schema has no `id` property on a process.
   const processContent = `
-    name: "${displayName}"
+    name: ${JSON.stringify(displayName)}
     description: "TODO: Describe what this process achieves"
     level: 3
     steps:
@@ -241,7 +241,7 @@ export function generateHypothesisTreeItems(
   const h3 = formatId('HY', hy + 20);
 
   const treeContent = `
-    name: "${displayName} Analysis"
+    name: ${JSON.stringify(`${displayName} Analysis`)}
     SCQH:
       situation: "TODO: Current state description"
       complication: "TODO: What problem exists?"

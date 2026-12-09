@@ -86,7 +86,7 @@ export function getDocumentHeader(type: DocumentType, name?: string): string {
   const displayName = name || type.charAt(0).toUpperCase() + type.slice(1);
   const lines: string[] = [
     '# ============================================================================',
-    `# ${displayName}`,
+    `# ${displayName.replace(/[\r\n]+/g, ' ')}`,
     '# ============================================================================',
   ];
 

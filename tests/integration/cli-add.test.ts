@@ -275,6 +275,13 @@ describe('CLI Add Command', () => {
       expect(readdirSync(tempDir).sort()).toEqual(before);
     });
 
+    it('writes files that validate for names with a quote or a backslash', () => {
+      expect(ubml(['add', 'process', 'Say "hi" from C:\\x'], tempDir).status).toBe(0);
+      expect(ubml(['add', 'hypotheses', 'Why "late"'], tempDir).status).toBe(0);
+
+      expect(ubml(['validate', '.'], tempDir).status).toBe(0);
+    });
+
     it.each(['sources', 'insights'])('offers no second %s file, as a workspace keeps them in one', (type) => {
       const { stderr } = runUbml(`add ${type}`);
 
