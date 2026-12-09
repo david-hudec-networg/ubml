@@ -12,6 +12,7 @@ See `/plan/README.md` for the roadmap and `/plan/00-design-decisions.md` for ope
 
 ### Fixed
 
+- **Outside a workspace, `ubml add` suggested `ubml add workspace`, which writes the workspace file alone.** The next step is now `ubml init .`, which makes the workspace and its first files, or `ubml add workspace` in a folder that already holds UBML files, where `ubml init .` stops.
 - **`ubml add` read one folder for its hints.** For a folder below a workspace, such as the `--dir ./sales` that `ubml add --help` shows, it said no workspace was found and suggested the workspace and documents the workspace already holds; a bare `ubml add` run from a subfolder listed that folder's files alone. The note, the listing and the next step now read the workspace the folder belongs to, every folder of it but those holding a workspace of their own.
 - **`ubml add workspace` wrote a workspace that `ubml validate` rejects:** an id-keyed sample under each of its settings, `organization`, `scope`, `files` and `defaults`, and no name. It now writes the name and a description, which is all a workspace needs to validate.
 - **The ids of ROI analyses and mining sources were not counted.** ROI analyses (`ROI#####`) and mining sources (`MS#####`) are now registered prefixes, so `ubml validate` finds a duplicate among them, `ubml nextid ROI` and `ubml nextid MS` answer, and `ubml add` numbers their samples after the ones the workspace holds. No field refers to either yet, so, like hypothesis trees and the other ids no field can refer to, each one now gets the unused-id warning.

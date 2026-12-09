@@ -28,7 +28,7 @@ import { toKebabCase } from '../../utils/index.js';
 /**
  * Check if UBML files already exist in a directory.
  */
-function hasUbmlFiles(dir: string): boolean {
+export function hasUbmlFiles(dir: string): boolean {
   try {
     const files = readdirSync(dir);
     return files.some((f) => f.endsWith('.ubml.yaml') || f.endsWith('.ubml.yml'));

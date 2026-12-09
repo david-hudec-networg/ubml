@@ -572,6 +572,19 @@ describe('CLI Add Command', () => {
     expect(readFileSync(join(tempDir, 'shipping.process.ubml.yaml'), 'utf8')).toContain('  PR01010:\n');
   });
 
+  it('points an empty folder outside any workspace at ubml init, which makes the workspace', () => {
+    expect(runUbml('add').stdout).toContain('Run: ubml init .');
+  });
+
+  it('points a folder that holds UBML files but no workspace at ubml add workspace, as ubml init stops there', () => {
+    const { stdout } = runUbml('add actors');
+
+    expect(stdout).toContain('No workspace found');
+    expect(stdout).toContain('Run: ubml add workspace');
+    expect(runUbml('init .').exitCode).toBe(1);
+    expect(runUbml('add workspace').exitCode).toBe(0);
+  });
+
   it('creates the folder --dir names', () => {
     createMinimalWorkspace();
 

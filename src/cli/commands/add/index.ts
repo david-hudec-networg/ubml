@@ -25,7 +25,7 @@ import {
 import { INDENT, success, highlight, code, dim } from '../../formatters/text';
 import { toKebabCase } from '../../../utils/index.js';
 import { createCommentedTemplate } from './templates.js';
-import { ONE_FILE_TYPES, PER_PROCESS_TYPES, SCAFFOLDED_TYPES } from '../init';
+import { hasUbmlFiles, ONE_FILE_TYPES, PER_PROCESS_TYPES, SCAFFOLDED_TYPES } from '../init';
 
 /**
  * Find existing UBML files in a directory.
@@ -92,6 +92,16 @@ function getExistingTypes(dir: string): DocumentType[] {
 }
 
 /**
+ * The command that makes a suggested document in dir: init makes the
+ * workspace, or add where dir holds UBML files init will not write over, and
+ * add makes the rest.
+ */
+function runFor(type: DocumentType, dir: string): string {
+  if (type !== 'workspace') return `ubml add ${type}`;
+  return hasUbmlFiles(dir) ? 'ubml add workspace' : 'ubml init .';
+}
+
+/**
  * Show what can be added and suggest next steps.
  */
 function showWhatCanBeAdded(dir: string): void {
@@ -121,7 +131,7 @@ function showWhatCanBeAdded(dir: string): void {
       console.log(INDENT + highlight(nextStep.type) + ' - ' + info.title);
       console.log(INDENT + dim(nextStep.reason));
       console.log();
-      console.log(INDENT + 'Run: ' + code(`ubml add ${nextStep.type}`));
+      console.log(INDENT + 'Run: ' + code(runFor(nextStep.type, dir)));
       console.log();
     }
   }
@@ -296,7 +306,7 @@ function addDocument(
   if (nextStep) {
     console.log(chalk.bold('Then:'));
     console.log(INDENT + 'Add ' + highlight(nextStep.type) + ' - ' + nextStep.reason);
-    console.log(INDENT + 'Run: ' + code(`ubml add ${nextStep.type}`));
+    console.log(INDENT + 'Run: ' + code(runFor(nextStep.type, dir)));
     console.log();
   }
 }
