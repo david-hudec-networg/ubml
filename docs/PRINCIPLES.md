@@ -146,9 +146,9 @@ The schema should provide a flattening mechanism (parent references) for hierarc
 
 #### P3.4: Domain-Based File Organization
 
-When splitting models across multiple files, organize by business domain (customer-service, order-management) rather than by element type (all processes together, all actors together).
+A workspace starts with one file per document type, as `ubml init` writes them, each named for its type (`process.ubml.yaml`, `actors.ubml.yaml` and so on) but the workspace file, which carries the workspace's name. Each further process gets a file of its own, as P3.5 asks, named for it (`order-fulfillment.process.ubml.yaml`), and the links kept apart from it follow it (`order-fulfillment.links.ubml.yaml`). Any other model file that grows too big to read in one go is split by business domain (`billing.entities.ubml.yaml`), never by sprint, source, system or whatever subject arrived first. Sources and insights stay one file each, and each source or insight carries a topic tag instead of a filename prefix; a production workspace with thousands of insights works this way. The glossary and the strategy stay one file each too, as a workspace holds one of each.
 
-**Rationale:** Domain organization keeps related concepts together, making it easier to understand a business area holistically. Type-based organization scatters domain knowledge across the workspace.
+**Rationale:** Small workspaces grow into large ones, so the rule has to hold from the first file to the largest without reorganizing anything. A business domain keeps related concepts together; a sprint, a source or a system only records how a subject first arrived.
 
 #### P3.5: Coherent Model Boundaries
 
