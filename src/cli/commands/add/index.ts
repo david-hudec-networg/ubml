@@ -189,7 +189,7 @@ function addDocument(
   
   // Warn if not in a workspace
   if (!owningWorkspace(dir)) {
-    console.log(chalk.yellow('Note: No workspace found. Run "ubml init ." first.'));
+    console.log(chalk.yellow('Note: No workspace found.'));
   }
   
   const info = getDocumentTypeInfo(type);

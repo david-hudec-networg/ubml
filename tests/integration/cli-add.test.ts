@@ -658,6 +658,7 @@ describe('CLI Add Command', () => {
     const { stdout } = runUbml('add actors');
 
     expect(stdout).toContain('No workspace found');
+    expect(stdout).not.toContain('ubml init');
     expect(stdout).toContain('Run: ubml add workspace');
     expect(runUbml('init .').exitCode).toBe(1);
     expect(runUbml('add workspace').exitCode).toBe(0);
