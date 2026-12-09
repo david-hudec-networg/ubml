@@ -5,7 +5,7 @@
  */
 
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { mkdtempSync, rmSync, existsSync, readdirSync, readFileSync, writeFileSync, renameSync } from 'fs';
+import { mkdtempSync, mkdirSync, rmSync, existsSync, readdirSync, readFileSync, writeFileSync, renameSync } from 'fs';
 import { join } from 'path';
 import { tmpdir } from 'os';
 import { SCHEMA_VERSION } from '../../src/constants.js';
@@ -32,11 +32,11 @@ describe('CLI Init Command', () => {
   /**
    * Helper to run ubml CLI command
    */
-  function runUbml(args: string): { stdout: string; stderr: string; exitCode: number } {
+  function runUbml(args: string, cwd = tempDir): { stdout: string; stderr: string; exitCode: number } {
     const ubmlBin = join(originalCwd, 'dist', 'cli.js');
     try {
       const stdout = execSync(`node ${ubmlBin} ${args}`, {
-        cwd: tempDir,
+        cwd,
         encoding: 'utf8',
         stdio: ['pipe', 'pipe', 'pipe'],
       });
@@ -101,6 +101,45 @@ describe('CLI Init Command', () => {
       const files = readdirSync(tempDir);
       const workspaceFile = files.find(f => f.endsWith('.workspace.ubml.yaml'));
       expect(workspaceFile).toBeDefined();
+    });
+
+    it('names the workspace of an accented folder without the accents, and titles it with them', () => {
+      const folder = join(tempDir, 'Příjem');
+      mkdirSync(folder);
+
+      expect(runUbml('init . --minimal', folder).exitCode).toBe(0);
+
+      expect(readFileSync(join(folder, 'prijem.workspace.ubml.yaml'), 'utf8')).toMatch(/^name: "?Příjem"?$/m);
+    });
+  });
+
+  describe('init inside a workspace', () => {
+    beforeEach(() => {
+      runUbml('init . --minimal');
+      mkdirSync(join(tempDir, 'billing'));
+    });
+
+    it('refuses a workspace in a folder below one, and names the workspace the folder belongs to', () => {
+      const result = runUbml('init .', join(tempDir, 'billing'));
+
+      expect(result.exitCode).not.toBe(0);
+      expect(result.stderr).toMatch(/belongs to the workspace \.\.\/\S+\.workspace\.ubml\.yaml\./);
+      expect(readdirSync(join(tempDir, 'billing'))).toEqual([]);
+    });
+
+    it('refuses a named workspace in the workspace folder and in a folder below it', () => {
+      expect(runUbml('init nested').exitCode).not.toBe(0);
+      expect(runUbml('init nested', join(tempDir, 'billing')).exitCode).not.toBe(0);
+
+      expect(existsSync(join(tempDir, 'nested'))).toBe(false);
+      expect(existsSync(join(tempDir, 'billing', 'nested'))).toBe(false);
+    });
+
+    it('makes the nested workspace with --force', () => {
+      const result = runUbml('init . --force', join(tempDir, 'billing'));
+
+      expect(result.exitCode).toBe(0);
+      expect(readdirSync(join(tempDir, 'billing')).some((f) => f.endsWith('.workspace.ubml.yaml'))).toBe(true);
     });
   });
 

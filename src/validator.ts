@@ -327,7 +327,7 @@ export async function createValidator(): Promise<Validator> {
         return {
           valid: false,
           errors: [{
-            message: `Could not detect document type. Expected pattern: *.{type}.ubml.yaml`,
+            message: `Could not detect document type. Expected {type}.ubml.yaml, or <name>.{type}.ubml.yaml`,
             line: 1,
             column: 1,
           }],
@@ -457,8 +457,8 @@ export interface ValidateOptions {
  * ```typescript
  * import { parse, validate } from 'ubml';
  * 
- * const actors = parse(actorsYaml, 'actors.actors.ubml.yaml');
- * const process = parse(processYaml, 'process.process.ubml.yaml');
+ * const actors = parse(actorsYaml, 'actors.ubml.yaml');
+ * const process = parse(processYaml, 'process.ubml.yaml');
  * 
  * const result = await validate([actors.document!, process.document!]);
  * if (!result.valid) {

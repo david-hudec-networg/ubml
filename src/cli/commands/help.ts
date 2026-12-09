@@ -26,7 +26,7 @@ import {
   type DocumentType,
 } from '../../metadata.js';
 import { INDENT, header, subheader, dim, code, highlight, descriptionLines } from '../formatters/text';
-import { SCAFFOLDED_TYPES, addCommandFor } from './init';
+import { SCAFFOLDED_TYPES, addCommandFor, fileNamesFor, minimalStartFor } from './init';
 
 // =============================================================================
 // Helpers
@@ -160,7 +160,7 @@ function showConcepts(): void {
   console.log(subheader('Processes'));
   console.log(INDENT + 'Business workflows with steps, decisions, and links.');
   console.log(INDENT + 'Processes can be hierarchical (L1-L4) for detail levels.');
-  console.log(INDENT + dim('File: *.process.ubml.yaml'));
+  console.log(INDENT + dim('File: ' + fileNamesFor('process')));
   console.log();
   
   console.log(subheader('Steps'));
@@ -246,7 +246,7 @@ function showDocumentHelp(docType: string): void {
   console.log();
   
   console.log(subheader('File Pattern'));
-  console.log(INDENT + `*.${docType}.ubml.yaml`);
+  console.log(INDENT + fileNamesFor(docType as DocumentType));
   console.log();
   
   if (info.sections.length > 0) {
@@ -261,6 +261,8 @@ function showDocumentHelp(docType: string): void {
   
   console.log(subheader('Quick Start'));
   for (const line of howToStart(docType as DocumentType)) console.log(INDENT + line);
+  const first = minimalStartFor(docType as DocumentType);
+  if (first) console.log(INDENT + dim('In a workspace made by ') + code('ubml init --minimal') + dim(', ') + code(first) + dim(` writes ${docType}.ubml.yaml`));
   console.log();
 }
 
@@ -416,12 +418,14 @@ function showRaciHelp(): void {
 }
 
 function howToStart(type: DocumentType): string[] {
-  if (type === 'workspace') return [code(addCommandFor(type)) + dim(' writes <name>.workspace.ubml.yaml')];
-  if (!(SCAFFOLDED_TYPES as readonly DocumentType[]).includes(type)) return [code(addCommandFor(type))];
-  return [
-    code('ubml init') + dim(` scaffolds ${type}.ubml.yaml - add to it, or name another:`),
-    code(addCommandFor(type)),
-  ];
+  const another = addCommandFor(type);
+  if (!another) return [code('ubml init') + dim(` scaffolds ${type}.ubml.yaml - keep them all in it, each tagged by topic.`)];
+  if (type === 'workspace') return [code(another) + dim(' writes <name>.workspace.ubml.yaml')];
+  if (!(SCAFFOLDED_TYPES as readonly DocumentType[]).includes(type)) return [code(another)];
+  const grow = type === 'process'
+    ? 'with a first process; give each further process a file of its own:'
+    : '- add to it; split it by business domain once it is too big to read in one go:';
+  return [code('ubml init') + dim(` scaffolds ${type}.ubml.yaml ${grow}`), code(another)];
 }
 
 function showWorkflow(): void {

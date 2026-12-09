@@ -284,9 +284,9 @@ $defs:
       They help consultants understand different stakeholder perspectives.
       
       Example:
-        id: PS001
+        id: PS00001
         name: "Field Service Manager"
-        represents: [AC005, AC006]
+        represents: [AC00005, AC00006]
         goals:
           - "Optimize technician routes"
           - "Reduce response times"

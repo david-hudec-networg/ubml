@@ -111,7 +111,7 @@ $defs:
             description: "Total value of the order"
           customerId:
             type: reference
-            ref: EN003
+            ref: EN00003
             required: true
     type: object
     additionalProperties: false

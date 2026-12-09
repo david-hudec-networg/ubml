@@ -3,7 +3,7 @@
 # ============================================================================
 # Schema for .scenarios.ubml.yaml files - simulation scenario definitions.
 #
-# FILE PATTERN: *.scenarios.ubml.yaml
+# FILE PATTERN: scenarios.ubml.yaml, or <domain>.scenarios.ubml.yaml once split
 # ============================================================================
 
 $schema: "https://json-schema.org/draft/2020-12/schema"
@@ -27,11 +27,11 @@ description: |
   - Process improvement validation
   - Resource optimization
   
-  FILE NAMING: *.scenarios.ubml.yaml
+  FILE NAMING: scenarios.ubml.yaml, or <domain>.scenarios.ubml.yaml once split
   Examples:
-    - baseline-2024.scenarios.ubml.yaml
-    - growth-scenarios.scenarios.ubml.yaml
-    - peak-season.scenarios.ubml.yaml
+    - scenarios.ubml.yaml
+    - billing.scenarios.ubml.yaml
+    - customer-service.scenarios.ubml.yaml
 
 # CLI metadata - structured data for tooling
 x-ubml-cli:
@@ -39,7 +39,7 @@ x-ubml-cli:
   categoryDisplayName: "Analysis & Planning"
   workflowOrder: 9
   shortDescription: "Define simulation scenarios for what-if analysis."
-  defaultFilename: "baseline"
+  defaultFilename: "scenarios"
   detectBy:
     - scenarios
   gettingStarted:
@@ -47,7 +47,7 @@ x-ubml-cli:
     - "Add work arrival patterns"
     - "Define work mix distribution"
     - "Create alternative scenarios for comparison"
-  exampleFilename: "baseline.scenarios.ubml.yaml"
+  exampleFilename: "scenarios.ubml.yaml"
 
 type: object
 additionalProperties: false

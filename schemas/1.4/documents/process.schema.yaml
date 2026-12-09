@@ -3,7 +3,7 @@
 # ============================================================================
 # Schema for .process.ubml.yaml files - process definitions.
 #
-# FILE PATTERN: *.process.ubml.yaml
+# FILE PATTERN: process.ubml.yaml, or <name>.process.ubml.yaml for each further process
 # ============================================================================
 
 $schema: "https://json-schema.org/draft/2020-12/schema"
@@ -25,14 +25,14 @@ description: |
 
   HOW MANY FILES?
   One process per file, so that a file can be understood in a single reading.
-  Group the files by business area (customer-service, order-management), not
-  by kind of element.
+  A workspace starts with the process.ubml.yaml that `ubml init` writes, and
+  each further process gets a file of its own, named for it.
   
-  FILE NAMING: *.process.ubml.yaml
+  FILE NAMING: process.ubml.yaml, or <name>.process.ubml.yaml for each further process
   Examples:
+    - process.ubml.yaml
     - order-fulfillment.process.ubml.yaml
     - customer-onboarding.process.ubml.yaml
-    - invoice-processing.process.ubml.yaml
 
 # CLI metadata - structured data for tooling
 x-ubml-cli:
@@ -40,7 +40,7 @@ x-ubml-cli:
   categoryDisplayName: "Core Modeling"
   workflowOrder: 5
   shortDescription: "Define business processes with steps, links, and control flow."
-  defaultFilename: "sample"
+  defaultFilename: "process"
   detectBy:
     - processes
   gettingStarted:

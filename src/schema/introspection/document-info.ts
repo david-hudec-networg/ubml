@@ -91,7 +91,7 @@ export function getDocumentTypeInfo(type: DocumentType): DocumentTypeInfo | unde
 
   return {
     type,
-    filePattern: `*.${type}.ubml.yaml`,
+    filePattern: type === 'workspace' ? '*.workspace.ubml.yaml' : `${type}.ubml.yaml`,
     title: (schema?.title as string) || type,
     shortDescription: metadata.shortDescription,
     fullDescription: (schema?.description as string) || '',

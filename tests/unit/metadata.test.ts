@@ -8,6 +8,9 @@
  */
 
 import { describe, it, expect } from 'vitest';
+import { SCHEMA_VERSION } from '../../src/constants.js';
+import { documentSchemas, primitivesDefsSchema, refsDefsSchema, rootSchema, sharedDefsSchema, typeSchemas } from '../../src/generated/bundled.js';
+import { parse, validate } from '../../src/index.js';
 import {
   REFERENCE_FIELDS,
   isReferenceField,
@@ -148,6 +151,69 @@ describe('Generated Metadata', () => {
       expect(ID_PREFIXES.PR).toBe('process');
       expect(ID_PREFIXES.KP).toBe('kpi');
       expect(ID_PREFIXES.SK).toBe('skill');
+    });
+
+    const keyedPrefixes = (): Set<string> => {
+      const prefixes = new Set<string>();
+      const visit = (node: unknown): void => {
+        if (!node || typeof node !== 'object') return;
+        const patterns = (node as { patternProperties?: Record<string, unknown> }).patternProperties ?? {};
+        for (const key of Object.keys(patterns)) {
+          const prefix = key.match(/^\^([A-Z]+)\\d/)?.[1];
+          if (prefix) prefixes.add(prefix);
+        }
+        Object.values(node).forEach(visit);
+      };
+      [...Object.values(documentSchemas), ...Object.values(typeSchemas)].forEach(visit);
+      return prefixes;
+    };
+
+    it('registers the prefix of every section keyed by id, so its ids are counted and checked', () => {
+      expect([...keyedPrefixes()].filter((prefix) => !(prefix in ID_PREFIXES))).toEqual([]);
+    });
+
+    it('lets every reference field hold an id that some section is keyed by', () => {
+      const keyed = keyedPrefixes();
+      const defs = (refsDefsSchema as { $defs: Record<string, { pattern?: string }> }).$defs;
+      const used = new Set<string>();
+      const visit = (node: unknown): void => {
+        if (!node || typeof node !== 'object') return;
+        const ref = (node as { $ref?: unknown }).$ref;
+        const name = typeof ref === 'string' ? ref.match(/refs\.defs\.yaml#\/\$defs\/(\w+Ref)$/)?.[1] : undefined;
+        if (name) used.add(name);
+        Object.values(node).forEach(visit);
+      };
+      [...Object.values(documentSchemas), ...Object.values(typeSchemas)].forEach(visit);
+
+      expect(used).toContain('LocationRef');
+      expect([...used].filter((name) => !keyed.has(defs[name]?.pattern?.match(/^\^([A-Z]+)\\d/)?.[1] ?? ''))).toEqual([]);
+    });
+
+    it('writes every id in the schemas with five digits or more, as the id patterns require', () => {
+      const strings = (node: unknown): string[] => {
+        if (typeof node === 'string') return [node];
+        if (!node || typeof node !== 'object') return [];
+        return Object.entries(node).flatMap(([key, value]) => [key, ...strings(value)]);
+      };
+      const short = new RegExp(`\\b(${Object.keys(ID_PREFIXES).join('|')})\\d{1,4}\\b`, 'g');
+      const text = strings([rootSchema, documentSchemas, typeSchemas, refsDefsSchema, primitivesDefsSchema, sharedDefsSchema]).join('\n');
+
+      expect(text.match(short)).toBeNull();
+    });
+
+    it('registers locations, ROI analyses and mining sources under the prefixes their sections are keyed by', () => {
+      expect(ID_PREFIXES.LO).toBe('location');
+      expect(ID_PREFIXES.ROI).toBe('roi');
+      expect(ID_PREFIXES.MS).toBe('miningSource');
+      expect(isValidId('ROI00010')).toBe(true);
+      expect(getElementTypeFromId('LO00001')).toBe('location');
+    });
+
+    it('lets a location name its parent by the id the parent is keyed by', async () => {
+      const yaml = `ubml: "${SCHEMA_VERSION}"\nlocations:\n  LO00001:\n    name: Main Warehouse\n  LO00010:\n    name: Loading Dock\n    parent: LO00001\n`;
+      const parsed = parse(yaml, 'entities.ubml.yaml');
+
+      expect((await validate([parsed.document!])).errors).toEqual([]);
     });
   });
 

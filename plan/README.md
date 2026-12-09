@@ -54,7 +54,7 @@
 | 15 | [VS Code Integration](15-vscode-integration.md) | YAML schema association, init scaffolding | Medium | 01–04 |
 | 16 | [Visual Export](16-visual-export.md) | Mermaid → BPMN → PlantUML/ArchiMate |Large | 01–04, 10 |
 | 17 | [CI/CD & Release](17-ci-release.md) | GitHub Actions, release workflow, version strategy | Small–Med | 05, 10 |
-| 18 | [Future](18-future.md) | Deferred decisions, AI extraction, playground, deduplication, indexing, insight splitting | Exploratory | — |
+| 18 | [Future](18-future.md) | Deferred decisions, AI extraction, playground, deduplication, indexing | Exploratory | — |
 
 ### Milestone 5: Progressive Refinement (make it smart)
 

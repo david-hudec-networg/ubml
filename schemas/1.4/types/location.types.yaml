@@ -36,7 +36,7 @@ $defs:
       - Data Center, Cloud Region
       
       Example:
-        LO001:
+        LO00001:
           name: Main Warehouse
           type: warehouse
           address: "123 Industrial Blvd, City"

@@ -3,7 +3,7 @@
 # ============================================================================
 # Schema for .mining.ubml.yaml files - process mining configuration.
 #
-# FILE PATTERN: *.mining.ubml.yaml
+# FILE PATTERN: mining.ubml.yaml, or <domain>.mining.ubml.yaml once split
 # ============================================================================
 
 $schema: "https://json-schema.org/draft/2020-12/schema"
@@ -26,11 +26,11 @@ description: |
   - Mapping resources to actors
   - Conformance checking
   
-  FILE NAMING: *.mining.ubml.yaml
+  FILE NAMING: mining.ubml.yaml, or <domain>.mining.ubml.yaml once split
   Examples:
-    - sap-order-mining.mining.ubml.yaml
-    - crm-ticket-mining.mining.ubml.yaml
-    - erp-integration.mining.ubml.yaml
+    - mining.ubml.yaml
+    - billing.mining.ubml.yaml
+    - customer-service.mining.ubml.yaml
 
 # CLI metadata - structured data for tooling
 x-ubml-cli:
@@ -38,7 +38,7 @@ x-ubml-cli:
   categoryDisplayName: "Advanced"
   workflowOrder: 14
   shortDescription: "Configure process mining data sources and mappings."
-  defaultFilename: "event-log"
+  defaultFilename: "mining"
   detectBy:
     - miningSources
   gettingStarted:
@@ -46,7 +46,7 @@ x-ubml-cli:
     - "Map columns to event log fields"
     - "Map activities to UBML steps"
     - "Map resources to UBML actors"
-  exampleFilename: "event-log.mining.ubml.yaml"
+  exampleFilename: "mining.ubml.yaml"
 
 type: object
 additionalProperties: false
@@ -76,11 +76,11 @@ properties:
     description: |
       Mining source definitions, keyed by source ID.
       
-      Mining source IDs follow the MS### pattern (e.g., MS001, MS002).
+      Mining source IDs follow the MS### pattern (e.g., MS00001, MS00002).
       
       Example:
         miningSources:
-          MS001:
+          MS00001:
             name: "SAP Order Log"
             type: csv
             columns:

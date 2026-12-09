@@ -52,9 +52,9 @@ Track deferred design decisions, larger features, and infrastructure changes tha
 
 ### Workspace Organization Conventions
 
-**Question**: Are file naming conventions and splitting guidance concrete enough?
+**Decision**: P3.4 states them. A workspace starts with one file per document type, as `ubml init` writes them, each named for its type but the workspace file, which carries the workspace's name; each further process gets a file of its own, named for it; any other model file that grows too big to read in one go is split by business domain, never by sprint, source, system or whatever subject arrived first; sources and insights stay one file each and carry a topic tag instead of a filename prefix.
 
-**When to decide**: After more user testing; partially addressed by Plan 05 A (skipped file warning).
+**Rationale**: Small workspaces grow into large ones, so the conventions have to hold from the first file to the largest without reorganizing anything.
 
 ### BPMN Export Fidelity
 
@@ -176,7 +176,7 @@ Pre-computed index files (`.ubml/index/`) for LLM context and fast search.
 
 ### Insight Splitting Conventions
 
-As workspaces grow, insight files need splitting. By domain (recommended per P3.4), by source, by date, or by topic? Need real usage patterns to decide.
+**Decision**: Insights stay in one file, split neither by domain, source, date nor topic. Each carries a topic tag instead of a filename prefix (P3.4), `ubml show --tag` lists everything carrying a tag, and a production workspace with thousands of insights works this way. Sources follow the same rule.
 
 ---
 

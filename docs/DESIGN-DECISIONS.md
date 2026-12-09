@@ -1156,10 +1156,10 @@ Quantitative measurements on Scenarios use the term `observations` (type `Observ
 ### Consequences
 
 1. **New types**: `Source`, `Insight`, `SourceRef` (`SR#####`), `InsightRef` (`IN#####`)
-2. **New document schemas**: `*.sources.ubml.yaml`, `*.insights.ubml.yaml`
+2. **New document schemas**: `sources.ubml.yaml`, `insights.ubml.yaml`
 3. **Modified types**: `derivedFrom` property added to core model types
 4. **Scenario property**: `observations` (type `Observation`) for quantitative measurements
-5. **New file patterns**: `*.sources.ubml.yaml`, `*.insights.ubml.yaml`
+5. **New file patterns**: `sources.ubml.yaml` and `insights.ubml.yaml`, one file each (P3.4)
 7. **Deferred**: LLM extraction, indexing/caching — see `plan/00-design-decisions.md` (deferred items) and `plan/18-future.md`
 
 ### Principles Applied

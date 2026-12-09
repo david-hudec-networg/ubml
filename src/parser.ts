@@ -113,7 +113,7 @@ export interface ParseResult<T = unknown> {
  * ```typescript
  * import { parse } from 'ubml';
  * 
- * const result = parse(yamlContent, 'my-process.process.ubml.yaml');
+ * const result = parse(yamlContent, 'process.ubml.yaml');
  * if (result.ok) {
  *   console.log(result.document.content);
  * } else {
@@ -131,7 +131,7 @@ export function parse<T = unknown>(content: string, filename?: string): ParseRes
     documentType = detectDocumentType(filename);
     if (!documentType) {
       warnings.push({
-        message: `Could not detect document type from filename. Expected pattern: *.{type}.ubml.yaml`,
+        message: `Could not detect document type from filename. Expected {type}.ubml.yaml, or <name>.{type}.ubml.yaml`,
       });
     }
   }

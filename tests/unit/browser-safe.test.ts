@@ -104,6 +104,16 @@ processes:
       expect(result.valid).toBe(false);
       expect(result.errors.length).toBeGreaterThan(0);
     });
+
+    it('names the two names a file can take when it cannot tell the type of a document', async () => {
+      const validator = await createValidator();
+      const { document } = parse(`ubml: "${SCHEMA_VERSION}"`, 'notes.ubml.yaml');
+
+      const result = validator.validateDocument(document!);
+
+      expect(result.valid).toBe(false);
+      expect(result.errors[0].message).toContain('Expected {type}.ubml.yaml, or <name>.{type}.ubml.yaml');
+    });
   });
 
   describe('getValidator()', () => {

@@ -17,7 +17,7 @@
  * const validation = await validateWorkspace('./my-workspace');
  * 
  * // Write to file
- * await serializeToFile(content, './output.ubml.yaml');
+ * await serializeToFile(content, './process.ubml.yaml');
  * ```
  */
 

@@ -360,7 +360,7 @@ $defs:
       
       EXAMPLE:
       
-        ROI001:
+        ROI00001:
           name: "Process Automation Business Case"
           description: "ROI analysis for automating order processing"
           analysisPeriod: 36
@@ -368,27 +368,27 @@ $defs:
           
           costs:
             - name: "Automation Software License"
-              amount: 50000
+              amount: { amount: 50000, currency: "EUR" }
               timing: one-time
               category: technology
             - name: "Implementation Services"
-              amount: 30000
+              amount: { amount: 30000, currency: "EUR" }
               timing: one-time
               category: consulting
             - name: "Annual Maintenance"
-              amount: 10000
+              amount: { amount: 10000, currency: "EUR" }
               timing: recurring
               frequency: annually
               category: technology
           
           benefits:
             - name: "FTE Reduction"
-              amount: 60000
+              amount: { amount: 60000, currency: "EUR" }
               timing: recurring
               frequency: annually
               category: cost-savings
             - name: "Error Reduction"
-              amount: 15000
+              amount: { amount: 15000, currency: "EUR" }
               timing: recurring
               frequency: annually
               category: cost-savings

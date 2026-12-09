@@ -3,7 +3,7 @@
 # ============================================================================
 # Schema for .links.ubml.yaml files - links between the steps of one process.
 #
-# FILE PATTERN: *.links.ubml.yaml
+# FILE PATTERN: links.ubml.yaml, or <name>.links.ubml.yaml for each further process
 # ============================================================================
 
 $schema: "https://json-schema.org/draft/2020-12/schema"
@@ -40,11 +40,11 @@ description: |
   - Scheduling: Timing dependencies
   - Data flow: Information passing
 
-  FILE NAMING: *.links.ubml.yaml
+  FILE NAMING: links.ubml.yaml, or <name>.links.ubml.yaml for each further process
   Examples:
+    - links.ubml.yaml
     - order-approval.links.ubml.yaml
     - pick-and-ship.links.ubml.yaml
-    - customer-returns.links.ubml.yaml
 
 # CLI metadata - structured data for tooling
 x-ubml-cli:
@@ -52,7 +52,7 @@ x-ubml-cli:
   categoryDisplayName: "Advanced"
   workflowOrder: 13
   shortDescription: "Define relationships between steps of one process."
-  defaultFilename: "cross-process"
+  defaultFilename: "links"
   detectBy:
     - links
   gettingStarted:
@@ -60,7 +60,7 @@ x-ubml-cli:
     - "Define links with a source and a target step of that process"
     - "Add conditions or scheduling as needed"
     - "Document data bindings if applicable"
-  exampleFilename: "order-approval.links.ubml.yaml"
+  exampleFilename: "links.ubml.yaml"
 
 type: object
 additionalProperties: false
@@ -94,8 +94,8 @@ properties:
       
       Example:
         links:
-          - from: ST015
-            to: ST101
+          - from: ST00015
+            to: ST00101
             condition: "order.approved"
             schedule:
               type: finish-to-start

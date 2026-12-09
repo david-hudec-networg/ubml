@@ -9,7 +9,6 @@
 import { 
   type DocumentType, 
   type IdPrefix,
-  ID_CONFIG,
   formatId,
 } from '../../../metadata.js';
 import { TEMPLATE_DATA } from '../../../templates.js';
@@ -26,7 +25,7 @@ export interface SectionItem {
 export function formatDisplayName(name: string): string {
   return name
     .replace(/-/g, ' ')
-    .replace(/\b\w/g, (c) => c.toUpperCase());
+    .replace(/(?<![\p{L}\p{M}\p{N}_])(?<![\p{L}\p{M}\p{N}]['’])\p{L}/gu, (c) => c.toUpperCase());
 }
 
 /**
@@ -35,7 +34,8 @@ export function formatDisplayName(name: string): string {
 export function generateSectionItems(
   docType: DocumentType,
   section: typeof TEMPLATE_DATA[DocumentType]['sections'][number],
-  name: string
+  name: string,
+  startAt: (prefix: IdPrefix) => number
 ): SectionItem[] {
   const items: SectionItem[] = [];
   const prefix = section.idPrefix;
@@ -50,7 +50,7 @@ export function generateSectionItems(
         requiredProps.name = 'TODO: Add name';
       } else if (prop.name === 'id') {
         // id will be set from the key
-        requiredProps.id = formatId(prefix as IdPrefix, ID_CONFIG.addOffset);
+        requiredProps.id = formatId(prefix as IdPrefix, startAt(prefix as IdPrefix));
       } else if (prop.enumValues && prop.enumValues.length > 0) {
         // Use first enum value as default, or schema default
         requiredProps[prop.name] = prop.default ?? prop.enumValues[0];
@@ -59,9 +59,8 @@ export function generateSectionItems(
       } else if (prop.type === 'ref') {
         // Reference fields get a placeholder of the kind the schema demands -
         // a step link wants ST#####, not AC#####.
-        // Uses addOffset series to avoid conflicts with init templates
         const refPrefix = (prop.refPrefix ?? 'AC') as IdPrefix;
-        requiredProps[prop.name] = formatId(refPrefix, ID_CONFIG.addOffset);
+        requiredProps[prop.name] = formatId(refPrefix, startAt(refPrefix));
       } else if (prop.type === 'array') {
         requiredProps[prop.name] = [];
       } else if (prop.type === 'object') {
@@ -92,28 +91,27 @@ export function generateSectionItems(
   switch (docType) {
     case 'process':
       if (section.name === 'processes') {
-        return generateProcessItems(section, name);
+        return generateProcessItems(section, name, startAt);
       }
       break;
     case 'actors':
       if (section.name === 'actors') {
-        return generateActorItems(section);
+        return generateActorItems(section, startAt);
       }
       if (section.name === 'skills') {
-        return generateSkillItems(section);
+        return generateSkillItems(section, startAt);
       }
       break;
     case 'hypotheses':
       if (section.name === 'hypothesisTrees') {
-        return generateHypothesisTreeItems(section, name);
+        return generateHypothesisTreeItems(section, name, startAt);
       }
       break;
   }
   
   // Default: single item with required props
-  // Uses addOffset series to avoid conflicts with init templates
   items.push({
-    id: formatId(prefix as IdPrefix, ID_CONFIG.addOffset),
+    id: formatId(prefix as IdPrefix, startAt(prefix as IdPrefix)),
     properties: requiredProps,
     commentedProps: Object.keys(optionalProps).length > 0 ? optionalProps : undefined,
   });
@@ -126,22 +124,22 @@ export function generateSectionItems(
  */
 export function generateProcessItems(
   section: typeof TEMPLATE_DATA[DocumentType]['sections'][number],
-  name: string
+  name: string,
+  startAt: (prefix: IdPrefix) => number
 ): SectionItem[] {
   const displayName = formatDisplayName(name);
   
-  // Use centralized ID generation with addOffset
-  const offset = ID_CONFIG.addOffset;
-  const prId = formatId('PR', offset);
-  const st1 = formatId('ST', offset);
-  const st2 = formatId('ST', offset + 1);
-  const stEnd = formatId('ST', offset + 199);
-  const acRef = formatId('AC', offset);
+  const st = startAt('ST');
+  const prId = formatId('PR', startAt('PR'));
+  const st1 = formatId('ST', st);
+  const st2 = formatId('ST', st + 1);
+  const stEnd = formatId('ST', st + 199);
+  const acRef = formatId('AC', startAt('AC'));
   
   // Build steps inline - processes need nested structure.
   // The ID is the key; the schema has no `id` property on a process.
   const processContent = `
-    name: "${displayName}"
+    name: ${JSON.stringify(displayName)}
     description: "TODO: Describe what this process achieves"
     level: 3
     steps:
@@ -179,14 +177,15 @@ export function generateProcessItems(
  * Generate actor items with different types.
  */
 export function generateActorItems(
-  section: typeof TEMPLATE_DATA[DocumentType]['sections'][number]
+  section: typeof TEMPLATE_DATA[DocumentType]['sections'][number],
+  startAt: (prefix: IdPrefix) => number
 ): SectionItem[] {
   const defaults = section.defaults || {};
-  const offset = ID_CONFIG.addOffset;
+  const ac = startAt('AC');
   
   return [
     {
-      id: formatId('AC', offset),
+      id: formatId('AC', ac),
       properties: {
         name: 'Process Owner',
         type: defaults.type ?? 'role',
@@ -195,7 +194,7 @@ export function generateActorItems(
       },
     },
     {
-      id: formatId('AC', offset + 10),
+      id: formatId('AC', ac + 10),
       properties: {
         name: 'Core System',
         type: 'system',
@@ -210,11 +209,12 @@ export function generateActorItems(
  * Generate skill items.
  */
 export function generateSkillItems(
-  _section: typeof TEMPLATE_DATA[DocumentType]['sections'][number]
+  _section: typeof TEMPLATE_DATA[DocumentType]['sections'][number],
+  startAt: (prefix: IdPrefix) => number
 ): SectionItem[] {
   return [
     {
-      id: formatId('SK', ID_CONFIG.addOffset),
+      id: formatId('SK', startAt('SK')),
       properties: {
         name: 'Domain Expertise',
         description: 'Deep knowledge of the business domain',
@@ -228,21 +228,20 @@ export function generateSkillItems(
  */
 export function generateHypothesisTreeItems(
   section: typeof TEMPLATE_DATA[DocumentType]['sections'][number],
-  name: string
+  name: string,
+  startAt: (prefix: IdPrefix) => number
 ): SectionItem[] {
   const displayName = formatDisplayName(name);
-  const offset = ID_CONFIG.addOffset;
-  // HT pattern for hypothesis trees (not a standard IdPrefix in metadata)
-  const htId = `HT${String(offset).padStart(ID_CONFIG.digitLength, '0')}`;
+  const htId = formatId('HT', startAt('HT'));
 
   // Nodes are HY-keyed objects under root/children, not a list of {id, ...}.
-  const hy = (n: number) => `HY${String(n).padStart(ID_CONFIG.digitLength, '0')}`;
-  const h1 = hy(offset);
-  const h2 = hy(offset + 10);
-  const h3 = hy(offset + 20);
+  const hy = startAt('HY');
+  const h1 = formatId('HY', hy);
+  const h2 = formatId('HY', hy + 10);
+  const h3 = formatId('HY', hy + 20);
 
   const treeContent = `
-    name: "${displayName} Analysis"
+    name: ${JSON.stringify(`${displayName} Analysis`)}
     SCQH:
       situation: "TODO: Current state description"
       complication: "TODO: What problem exists?"

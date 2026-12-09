@@ -98,7 +98,7 @@ $defs:
           Actor IDs who perform the work.
           
           Best practice: Use roles, not individuals.
-          Example: [AC010] where AC010 is "Sales Manager" role
+          Example: [AC00010] where AC00010 is "Sales Manager" role
         type: array
         items:
           $ref: "../defs/refs.defs.yaml#/$defs/ActorRef"
@@ -354,7 +354,7 @@ $defs:
         # Warn approvers 1 day before deadline
         - trigger: onDeadlineWarning
           threshold: "1d"
-          recipients: [AC00002, AC007]
+          recipients: [AC00002, AC00007]
           priority: high
         
         # Notify customer on rejection
@@ -412,11 +412,11 @@ $defs:
       can be referenced in link guards for routing:
       
         links:
-          - from: ST015
-            to: ST016
+          - from: ST00015
+            to: ST00016
             guard: "step.outcome == 'approved'"
-          - from: ST015
-            to: ST010
+          - from: ST00015
+            to: ST00010
             guard: "step.outcome == 'returned'"
       
       QUORUM:

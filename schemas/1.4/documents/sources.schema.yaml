@@ -3,7 +3,7 @@
 # ============================================================================
 # Schema for .sources.ubml.yaml files - knowledge source catalog entries.
 #
-# FILE PATTERN: *.sources.ubml.yaml
+# FILE PATTERN: sources.ubml.yaml
 # ============================================================================
 
 $schema: "https://json-schema.org/draft/2020-12/schema"
@@ -28,11 +28,13 @@ description: |
   - system-export: Data exported from an IT system
   - research: External research, benchmarks, industry data
   
-  FILE NAMING: *.sources.ubml.yaml
-  Examples:
-    - sources.ubml.yaml
-    - 2026-01-cfo-interview.sources.ubml.yaml
-    - workshop-kickoff.sources.ubml.yaml
+  HOW MANY FILES?
+  Sources are one catalog for the whole workspace, held in one file however
+  large it grows. A source carries topic tags instead of a filename prefix,
+  and `ubml show --tag <tag>` lists everything that carries a tag.
+  
+  FILE NAMING: sources.ubml.yaml
+  Example: sources.ubml.yaml
 
 # CLI metadata - structured data for tooling
 x-ubml-cli:

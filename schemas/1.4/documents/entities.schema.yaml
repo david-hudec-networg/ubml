@@ -3,7 +3,7 @@
 # ============================================================================
 # Schema for .entities.ubml.yaml files - information model definitions.
 #
-# FILE PATTERN: *.entities.ubml.yaml
+# FILE PATTERN: entities.ubml.yaml, or <domain>.entities.ubml.yaml once split
 # ============================================================================
 
 $schema: "https://json-schema.org/draft/2020-12/schema"
@@ -28,14 +28,16 @@ description: |
 
   HOW MANY FILES?
   Entities are a shared catalog: one information model for the whole workspace,
-  which every process draws on. It can be split into several files by business
-  area; entity ids stay unique across the workspace, whichever file holds them.
+  which every process draws on, held in one file until it grows too big to read
+  in one go. It is then split into several files by business domain, never by
+  sprint, source, system or whatever subject arrived first; entity ids stay
+  unique across the workspace, whichever file holds them.
   
-  FILE NAMING: *.entities.ubml.yaml
+  FILE NAMING: entities.ubml.yaml, or <domain>.entities.ubml.yaml once split
   Examples:
-    - order-model.entities.ubml.yaml
-    - customer-data.entities.ubml.yaml
-    - master-data.entities.ubml.yaml
+    - entities.ubml.yaml
+    - billing.entities.ubml.yaml
+    - customer-service.entities.ubml.yaml
 
 # CLI metadata - structured data for tooling
 x-ubml-cli:
@@ -52,7 +54,7 @@ x-ubml-cli:
     - "Add documents that flow through processes"
     - "Optionally add locations for physical context"
   exampleFilename: "entities.ubml.yaml"
-  exampleFilenameAlternative: "data-model.entities.ubml.yaml"
+  exampleFilenameAlternative: "billing.entities.ubml.yaml"
 type: object
 additionalProperties: false
 required: [ubml]
@@ -108,11 +110,11 @@ properties:
     description: |
       Document definitions, keyed by document ID.
       
-      Document IDs follow the DC### pattern (e.g., DC001, DC002).
+      Document IDs follow the DC### pattern (e.g., DC00001, DC00002).
       
       Example:
         documents:
-          DC001:
+          DC00001:
             name: "Purchase Order"
             format: pdf
             requiresSignature: true
@@ -126,11 +128,11 @@ properties:
     description: |
       Location definitions, keyed by location ID.
       
-      Location IDs follow the LO### pattern (e.g., LO001, LO002).
+      Location IDs follow the LO### pattern (e.g., LO00001, LO00002).
       
       Example:
         locations:
-          LO001:
+          LO00001:
             name: "Main Warehouse"
             type: warehouse
             address: "123 Industrial Blvd"

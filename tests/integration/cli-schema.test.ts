@@ -120,3 +120,40 @@ describe('descriptions printed whole', () => {
     });
   });
 });
+
+describe('the file names a document takes', () => {
+  let dir: string;
+
+  beforeAll(() => {
+    dir = mkdtempSync(join(tmpdir(), 'ubml-test-schema-files-'));
+  });
+
+  afterAll(() => {
+    rmSync(dir, { recursive: true, force: true });
+  });
+
+  it.each(['schema', 'help'])('ubml %s process names the file it starts as and the file each further process gets', (command) => {
+    const output = ubml([command, 'process'], dir).output;
+
+    expect(output).toContain('process.ubml.yaml, or <name>.process.ubml.yaml for each further process');
+    expect(output).not.toContain('*.process.ubml.yaml');
+  });
+
+  it.each(['schema', 'help'])('ubml %s actors names the file it starts as and the business domain files it splits into', (command) => {
+    const output = ubml([command, 'actors'], dir).output;
+
+    expect(output).toContain('actors.ubml.yaml, or <domain>.actors.ubml.yaml once split');
+    expect(output).not.toContain('*.actors.ubml.yaml');
+  });
+
+  it.each(['schema', 'help'])('ubml %s sources names its one file and no split', (command) => {
+    const output = ubml([command, 'sources'], dir).output;
+
+    expect(output).toContain('sources.ubml.yaml');
+    expect(output).not.toMatch(/(\*|<domain>)\.sources\.ubml\.yaml/);
+  });
+
+  it.each([[['schema']], [['schema', '--workflow']], [['help', 'concepts']], [['help', 'vscode']]])('ubml %s shows no file pattern but the workspace one with a prefix', (args) => {
+    expect(ubml(args, dir).output).not.toMatch(/\*\.(?!workspace\.)[a-z]+\.ubml\.yaml/);
+  });
+});

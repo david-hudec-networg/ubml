@@ -3,7 +3,7 @@
 # ============================================================================
 # Schema for .actors.ubml.yaml files - actor and organization definitions.
 #
-# FILE PATTERN: *.actors.ubml.yaml
+# FILE PATTERN: actors.ubml.yaml, or <domain>.actors.ubml.yaml once split
 # ============================================================================
 
 $schema: "https://json-schema.org/draft/2020-12/schema"
@@ -28,15 +28,16 @@ description: |
 
   HOW MANY FILES?
   Actors are a shared catalog: one set for the whole workspace, which every
-  process draws on. For a large organization it can be split into several
-  files by business area; actor ids stay unique across the workspace,
-  whichever file holds them.
+  process draws on, held in one file until it grows too big to read in one
+  go. It is then split into several files by business domain, never by
+  sprint, source, system or whatever subject arrived first; actor ids stay
+  unique across the workspace, whichever file holds them.
   
-  FILE NAMING: *.actors.ubml.yaml
+  FILE NAMING: actors.ubml.yaml, or <domain>.actors.ubml.yaml once split
   Examples:
-    - sales-team.actors.ubml.yaml
-    - operations-department.actors.ubml.yaml
-    - external-parties.actors.ubml.yaml
+    - actors.ubml.yaml
+    - billing.actors.ubml.yaml
+    - customer-service.actors.ubml.yaml
 
 # CLI metadata - structured data for tooling
 x-ubml-cli:
@@ -53,7 +54,7 @@ x-ubml-cli:
     - "Define availability and capacity"
     - "Optionally add personas and pain points"
   exampleFilename: "actors.ubml.yaml"
-  exampleFilenameAlternative: "organization.actors.ubml.yaml"
+  exampleFilenameAlternative: "billing.actors.ubml.yaml"
   templateDefaults:
     actors:
       type: "role"
@@ -94,12 +95,10 @@ properties:
           AC00001:
             name: "Sales Representative"
             type: role
+            kind: human
             skills:
               - skill: SK00001
-                level: expert
-            availability:
-              hoursPerDay: 8
-              daysPerWeek: 5
+                level: 5
     type: object
     additionalProperties: false
     patternProperties:
@@ -116,7 +115,6 @@ properties:
         skills:
           SK00001:
             name: "Customer Communication"
-            category: soft-skill
             description: "Ability to communicate effectively with customers"
     type: object
     additionalProperties: false
@@ -134,9 +132,9 @@ properties:
         resourcePools:
           RP00001:
             name: "Order Processing Team"
-            members: [AC00001, AC00002, AC00003]
-            capacity: 24
-            capacityUnit: hours-per-day
+            actor: AC00001
+            capacity: 3
+            hoursPerDay: 8
     type: object
     additionalProperties: false
     patternProperties:
@@ -155,7 +153,6 @@ properties:
             name: "Forklift"
             type: vehicle
             capacity: 2000
-            capacityUnit: kg
     type: object
     additionalProperties: false
     patternProperties:

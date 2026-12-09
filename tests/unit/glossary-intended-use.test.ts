@@ -78,8 +78,8 @@ describe('the glossary description says how a glossary is used', () => {
     expect(warning?.message).toContain('glossary');
   });
 
-  it('shows the file names as alternatives, since a workspace holds one glossary', () => {
-    expect(flat(glossary.description)).toContain('Examples (a workspace holds one glossary, so these are alternative names):');
+  it('shows the one glossary file, named for its type', () => {
+    expect(flat(glossary.description)).toContain('Example: glossary.ubml.yaml');
   });
 });
 

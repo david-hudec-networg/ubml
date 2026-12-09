@@ -10,9 +10,9 @@
 import { Command } from 'commander';
 import chalk from 'chalk';
 import { mkdirSync, writeFileSync, existsSync, readdirSync, readFileSync } from 'fs';
-import { join, resolve, basename, relative } from 'path';
+import { join, resolve, basename, dirname, relative, sep } from 'path';
 import { serialize } from '../../index';
-import { findWorkspaceFile } from '../../node/id-scanner';
+import { findWorkspaceFile, owningWorkspace } from '../../node/id-scanner';
 import { 
   DOCUMENT_TYPES, 
   SCHEMA_VERSION, 
@@ -28,13 +28,28 @@ import { toKebabCase } from '../../utils/index.js';
 /**
  * Check if UBML files already exist in a directory.
  */
-function hasUbmlFiles(dir: string): boolean {
+export function hasUbmlFiles(dir: string): boolean {
   try {
     const files = readdirSync(dir);
     return files.some((f) => f.endsWith('.ubml.yaml') || f.endsWith('.ubml.yml'));
   } catch {
     return false;
   }
+}
+
+/**
+ * Stop, unless forced, where a workspace made in dir would sit inside another:
+ * a folder inside a workspace belongs to it, so a workspace there is nested
+ * only on purpose.
+ */
+export function refuseNestedWorkspace(dir: string, force: boolean): void {
+  const outer = owningWorkspace(dirname(dir));
+  if (!outer || force) return;
+  const file = relative(process.cwd(), findWorkspaceFile(outer) ?? outer).split(sep).join('/');
+  console.error(chalk.red(`Error: This folder belongs to the workspace ${file}.`));
+  console.error();
+  console.error('Run ' + code('ubml add') + ' to add a document to that workspace, or add ' + code('--force') + ' to make a workspace nested in it.');
+  process.exit(1);
 }
 
 /**
@@ -59,7 +74,7 @@ function generateVscodeSchemaSettings(): Record<string, string[]> {
     const schemaUrl = `https://ubml.talxis.com/schemas/${SCHEMA_VERSION}/${SCHEMA_PATHS.documents[type]}`;
     // Support both patterns: prefix.type.ubml.yaml AND type.ubml.yaml
     settings[schemaUrl] = [
-      `*.${type}.ubml.yaml`,   // Full pattern: organization.actors.ubml.yaml
+      `*.${type}.ubml.yaml`,   // Full pattern: billing.actors.ubml.yaml
       `${type}.ubml.yaml`,     // Simple pattern: actors.ubml.yaml
     ];
   }
@@ -87,12 +102,51 @@ function generateVscodeExtensions(): { recommendations: string[] } {
 export const SCAFFOLDED_TYPES = ['workspace', 'sources', 'insights', 'process', 'actors'] as const satisfies readonly DocumentType[];
 
 /**
- * The command that makes another document of a type, as it runs once `init`
- * has written its own.
+ * The documents a workspace keeps in one file however large they grow: its
+ * sources and insights, tagged by topic, and its one glossary and strategy
+ * (P3.4).
  */
-export function addCommandFor(type: DocumentType): string {
+export const ONE_FILE_TYPES = ['sources', 'insights', 'glossary', 'strategy'] as const satisfies readonly DocumentType[];
+
+/**
+ * The documents kept one per process and named for it (P3.4): a process, and
+ * the links kept apart from its process file.
+ */
+export const PER_PROCESS_TYPES = ['process', 'links'] as const satisfies readonly DocumentType[];
+
+/**
+ * The command that makes another document of a type, as it runs once `init`
+ * has written its own: none for a type kept in one file, a file named for the
+ * process for a further process, and a business domain's file for the rest,
+ * split off once the one `init` wrote is too big to read in one go (P3.4).
+ */
+export function addCommandFor(type: DocumentType): string | undefined {
   if (type === 'workspace') return 'ubml init <name>';
-  return (SCAFFOLDED_TYPES as readonly DocumentType[]).includes(type) ? `ubml add ${type} <name>` : `ubml add ${type}`;
+  if (!(SCAFFOLDED_TYPES as readonly DocumentType[]).includes(type)) return `ubml add ${type}`;
+  if ((PER_PROCESS_TYPES as readonly DocumentType[]).includes(type)) return `ubml add ${type} <name>`;
+  return (ONE_FILE_TYPES as readonly DocumentType[]).includes(type) ? undefined : `ubml add ${type} <domain>`;
+}
+
+/**
+ * The command that writes a type's file in a workspace `ubml init --minimal`
+ * made, which holds the workspace alone: none for the workspace itself or for
+ * a type `init` does not scaffold, whose command `addCommandFor` already gives.
+ */
+export function minimalStartFor(type: DocumentType): string | undefined {
+  if (type === 'workspace' || !(SCAFFOLDED_TYPES as readonly DocumentType[]).includes(type)) return undefined;
+  return `ubml add ${type}`;
+}
+
+/**
+ * The names a type's files take: the one named for it, then a process's name
+ * for each further process, or a business domain's once the file is split (P3.4).
+ */
+export function fileNamesFor(type: DocumentType): string {
+  if (type === 'workspace') return '*.workspace.ubml.yaml';
+  const named = `${type}.ubml.yaml`;
+  if ((ONE_FILE_TYPES as readonly DocumentType[]).includes(type)) return named;
+  if ((PER_PROCESS_TYPES as readonly DocumentType[]).includes(type)) return `${named}, or <name>.${named} for each further process`;
+  return `${named}, or <domain>.${named} once split`;
 }
 
 /**
@@ -314,17 +368,9 @@ function initCurrentDirectory(name: string, options: InitOptions): void {
   const workspaceDir = name === '.' || name.startsWith('.') || name.startsWith('/') 
     ? resolve(name)
     : resolve('.', name);
-  const safeName = toKebabCase(name === '.' ? basename(process.cwd()) : name);
+  const safeName = toKebabCase(name === '.' ? basename(process.cwd()) : name) || 'my-workspace';
 
-  // Check if already inside a workspace
-  if (name !== '.' && !options.force) {
-    const parent = findWorkspaceFile(resolve('.'));
-    if (parent) {
-      console.error(chalk.yellow('Warning: Already inside workspace ' + basename(parent)));
-      console.error('Use --force to create nested workspace, or use "ubml init ."');
-      process.exit(1);
-    }
-  }
+  refuseNestedWorkspace(workspaceDir, options.force);
 
   // Create directory if it doesn't exist (when creating new subdirectory)
   if (workspaceDir !== resolve('.')) {

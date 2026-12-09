@@ -50,7 +50,7 @@ describe('every add scaffold validates', () => {
     }
   }
 
-  // The workspace document is created by `init`, not `add`.
+  // A folder holds one workspace, and this one has it: the workspace is added to an empty folder below.
   const scaffoldable = DOCUMENT_TYPES.filter((t) => t !== 'workspace');
 
   it.each(scaffoldable)('add %s produces a valid document', (type) => {
@@ -62,6 +62,17 @@ describe('every add scaffold validates', () => {
       validated.stdout,
       `ubml add ${type} scaffolds a document validate rejects:\n${validated.stdout}`
     ).not.toMatch(/\berror\b/);
+    expect(validated.exitCode).toBe(0);
+  }, 20000);
+
+  it('add workspace produces a valid document in a folder without one', () => {
+    rmSync(join(tempDir, 'test.workspace.ubml.yaml'));
+
+    const added = runUbml('add workspace sample');
+    expect(added.exitCode, `ubml add workspace failed:\n${added.stdout}`).toBe(0);
+
+    const validated = runUbml('validate .');
+    expect(validated.stdout, `ubml add workspace scaffolds a document validate rejects:\n${validated.stdout}`).not.toMatch(/\berror\b/);
     expect(validated.exitCode).toBe(0);
   }, 20000);
 });

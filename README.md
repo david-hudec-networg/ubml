@@ -193,10 +193,11 @@ This generates template files with example content showing the UBML structure.
 # Browse your model
 npx ubml show process
 
-# Add elements interactively — the CLI guides you
+# See which documents you can add, and which one to add next
+npx ubml add
+
+# Add a process in a file of its own
 npx ubml add process "Order Fulfillment"
-npx ubml add step "Receive Order"
-npx ubml add actor "Warehouse Worker"
 
 # Validate everything
 npx ubml validate .
@@ -212,21 +213,21 @@ Start with process and actors. Add entities, metrics, hypotheses, and strategy a
 
 ## File Types
 
-All files end in `.ubml.yaml`. Add them as you need them:
+All files end in `.ubml.yaml`. A workspace starts with one file per document type, as `ubml init` creates them, and you add the other types as you need them. Each further process gets a file of its own, named for it (`order-fulfillment.process.ubml.yaml`), and the links kept apart from it follow it. Any other file that grows too big to read in one go is split by business domain (`billing.entities.ubml.yaml`), never by sprint, source, system or whatever subject arrived first. Sources and insights stay one file each and carry topic tags instead of a filename prefix, and a workspace holds one glossary and one strategy (P3.4 in the [design principles](./docs/PRINCIPLES.md)).
 
 | File Type | What Goes There |
 |-----------|----------------|
 | `*.workspace.ubml.yaml` | Project scope and configuration |
-| `*.process.ubml.yaml` | How work gets done — workflows, steps, decisions |
-| `*.actors.ubml.yaml` | Who does the work — roles, teams, systems |
-| `*.entities.ubml.yaml` | What they work with — documents, data, locations |
-| `*.metrics.ubml.yaml` | How you measure — KPIs, costs, targets |
-| `*.hypotheses.ubml.yaml` | Problem analysis — issue trees, root causes |
-| `*.strategy.ubml.yaml` | Strategic elements — capabilities, value streams |
-| `*.scenarios.ubml.yaml` | What-if analysis — simulations, forecasts |
-| `*.sources.ubml.yaml` | Where knowledge comes from — interviews, documents |
-| `*.insights.ubml.yaml` | What was learned — pains, observations, opportunities |
-| `*.glossary.ubml.yaml` | Shared vocabulary — domain-specific term definitions |
+| `process.ubml.yaml` | How work gets done — workflows, steps, decisions |
+| `actors.ubml.yaml` | Who does the work — roles, teams, systems |
+| `entities.ubml.yaml` | What they work with — documents, data, locations |
+| `metrics.ubml.yaml` | How you measure — KPIs, costs, targets |
+| `hypotheses.ubml.yaml` | Problem analysis — issue trees, root causes |
+| `strategy.ubml.yaml` | Strategic elements — capabilities, value streams |
+| `scenarios.ubml.yaml` | What-if analysis — simulations, forecasts |
+| `sources.ubml.yaml` | Where knowledge comes from — interviews, documents |
+| `insights.ubml.yaml` | What was learned — pains, observations, opportunities |
+| `glossary.ubml.yaml` | Shared vocabulary — domain-specific term definitions |
 
 ---
 

@@ -8,7 +8,7 @@
  */
 
 import { readdirSync, readFileSync, writeFileSync, existsSync, mkdirSync } from 'fs';
-import { join } from 'path';
+import { dirname, join, relative, sep } from 'path';
 import { parse as parseYaml } from 'yaml';
 import {
   ID_CONFIG,
@@ -36,6 +36,8 @@ export interface WorkspaceIdScan {
   totalCount: number;
   /** Files scanned */
   filesScanned: number;
+  /** Files and folders that could not be read, so the ids in them are not counted */
+  skipped: string[];
 }
 
 /**
@@ -63,6 +65,17 @@ export function findWorkspaceFile(dir: string): string | undefined {
 }
 
 /**
+ * The nearest folder at or above dir that holds a workspace file: the workspace
+ * dir belongs to.
+ */
+export function owningWorkspace(dir: string): string | undefined {
+  for (let at = dir; ; at = dirname(at)) {
+    if (findWorkspaceFile(at)) return at;
+    if (dirname(at) === at) return undefined;
+  }
+}
+
+/**
  * ID statistics cache file structure.
  * Stored in .ubml/id-cache.json (git-ignored).
  */
@@ -74,7 +87,7 @@ export interface IdStatsCache {
 /**
  * Get the path to the ID cache file for a workspace.
  */
-function getIdCachePath(dir: string): string {
+export function getIdCachePath(dir: string): string {
   return join(dir, '.ubml', 'id-cache.json');
 }
 
@@ -189,12 +202,14 @@ function extractIdsFromContent(content: unknown): Set<string> {
  * Scan a workspace directory for all existing UBML IDs.
  * 
  * @param dir - The workspace directory to scan
+ * @param skip - A file to leave out, such as one about to be overwritten
  * @returns Map of prefix to set of existing IDs
  */
-export function scanWorkspaceIds(dir: string): WorkspaceIdScan {
+export function scanWorkspaceIds(dir: string, skip?: string): WorkspaceIdScan {
   const idsByPrefix = new Map<IdPrefix, Set<string>>();
   let totalCount = 0;
   let filesScanned = 0;
+  const skipped: string[] = [];
 
   // Initialize empty sets for all prefixes
   for (const prefix of Object.keys(ID_PREFIXES) as IdPrefix[]) {
@@ -211,7 +226,7 @@ export function scanWorkspaceIds(dir: string): WorkspaceIdScan {
         
         if (entry.isDirectory() && !entry.name.startsWith('.')) {
           scanDirectory(fullPath);
-        } else if (entry.isFile() && entry.name.endsWith('.ubml.yaml')) {
+        } else if (entry.isFile() && entry.name.endsWith('.ubml.yaml') && (skip === undefined || relative(skip, fullPath) !== '')) {
           try {
             const content = readFileSync(fullPath, 'utf8');
             const parsed = parseYaml(content);
@@ -226,18 +241,51 @@ export function scanWorkspaceIds(dir: string): WorkspaceIdScan {
             }
             filesScanned++;
           } catch {
-            // Skip files that can't be parsed
+            skipped.push(fullPath);
           }
         }
       }
-    } catch {
-      // Directory doesn't exist or can't be read
+    } catch (error) {
+      // The folder asked for holds no ids if it is not there; any other that cannot be read may.
+      if (currentDir !== dir || (error as { code?: string }).code !== 'ENOENT') skipped.push(currentDir);
     }
   }
 
   scanDirectory(dir);
 
-  return { idsByPrefix, totalCount, filesScanned };
+  return { idsByPrefix, totalCount, filesScanned, skipped };
+}
+
+/**
+ * What to tell a reader about the files and folders a scan of dir could not read,
+ * or nothing when it read them all. Each is named by its path in dir, but dir
+ * itself and the file to run ubml validate on by their path from cwd.
+ */
+export function skippedNote(scan: WorkspaceIdScan, dir: string, cwd: string = process.cwd()): string | undefined {
+  if (scan.skipped.length === 0) return undefined;
+  const shown = (path: string, from: string): string => relative(from, path).split(sep).join('/') || '.';
+  const names = scan.skipped.map((path) => shown(path, path === dir ? cwd : dir)).join(', ');
+  const them = scan.skipped.length === 1 ? 'it' : 'them';
+  // ubml validate says why a file could not be read, and nothing about a folder.
+  const files = scan.skipped.filter((path) => path.endsWith('.ubml.yaml')).map((path) => shown(path, cwd));
+  const file = files.length === 1 && (/\s/.test(files[0]) ? `"${files[0]}"` : files[0]);
+  const why = file ? ` Run ubml validate ${file} to see why.` : files.length > 0 ? ' Run ubml validate on each file to see why.' : '';
+  return `Could not read ${names}, so the ids in ${them} are not counted.${why}`;
+}
+
+/**
+ * The number that follows maxNum, the highest of a prefix: the next multiple of
+ * 10 with gaps, or minStart while the prefix has no ids yet. minStart is only a
+ * floor for an empty prefix: once ids exist the sequence continues from them, or
+ * a workspace numbered from 1 gets a 989-wide hole and two disjoint ranges in
+ * one document.
+ */
+export function nextIdNumber(
+  maxNum: number,
+  { useGaps = true, minStart = ID_CONFIG.addOffset }: { useGaps?: boolean; minStart?: number } = {}
+): number {
+  if (maxNum === 0) return minStart;
+  return useGaps ? Math.ceil((maxNum + 1) / 10) * 10 : maxNum + 1;
 }
 
 /**
@@ -296,21 +344,7 @@ export function getNextAvailableId(
     }
   }
   
-  // Calculate next number
-  let nextNum: number;
-  if (maxNum === 0) {
-    // No existing IDs, start from minStart
-    nextNum = minStart;
-  } else if (useGaps) {
-    // Round up to next multiple of 10. minStart is the floor for a workspace
-    // with no IDs yet; once IDs exist the sequence continues from them, or a
-    // workspace numbered from 1 gets a 989-wide hole and two disjoint ranges
-    // in one document.
-    nextNum = Math.ceil((maxNum + 1) / 10) * 10;
-  } else {
-    nextNum = maxNum + 1;
-  }
-  
+  const nextNum = nextIdNumber(maxNum, { useGaps, minStart });
   const id = formatId(prefix, nextNum);
   
   // Update workspace stats
@@ -367,11 +401,8 @@ export function getNextAvailableIds(
       }
     }
     
-    // Start from appropriate position
-    let nextNum = maxNum === 0 ? ID_CONFIG.addOffset : (useGaps ? Math.ceil((maxNum + 1) / 10) * 10 : maxNum + 1);
-    if (nextNum < ID_CONFIG.addOffset) {
-      nextNum = ID_CONFIG.addOffset;
-    }
+    // Start where getNextAvailableId would
+    let nextNum = nextIdNumber(maxNum, { useGaps });
     
     // Generate the requested number of IDs
     for (let i = 0; i < count; i++) {
@@ -400,19 +431,9 @@ export function getNextAvailableIds(
   return result;
 }
 
-/**
- * Sync idStats from actual file contents.
- * Use this to initialize cache or recover from inconsistencies.
- * 
- * @param dir - The workspace directory to scan
- * @returns The synced stats
- */
-export function syncIdStats(dir: string): IdStats {
-  // Scan all files to find actual IDs
-  const scan = scanWorkspaceIds(dir);
+/** The highest id number of each prefix a scan found, for the prefixes it found any of. */
+function highestIds(scan: WorkspaceIdScan): IdStats {
   const stats: IdStats = {};
-  
-  // Find max for each prefix
   for (const [prefix, ids] of scan.idsByPrefix.entries()) {
     let maxNum = 0;
     for (const id of ids) {
@@ -425,15 +446,45 @@ export function syncIdStats(dir: string): IdStats {
       stats[prefix] = maxNum;
     }
   }
+  return stats;
+}
+
+/**
+ * Sync idStats from actual file contents.
+ * Use this to initialize cache or recover from inconsistencies.
+ * 
+ * @param dir - The workspace directory to scan
+ * @param scan - A scan of dir already made, so that it is not scanned twice
+ * @returns The synced stats; after a scan that missed a file, the cache as it now stands, or none
+ */
+export function syncIdStats(dir: string, scan: WorkspaceIdScan = scanWorkspaceIds(dir)): IdStats {
+  const stats = highestIds(scan);
   
-  // Write to cache. The scan is authoritative, so replace rather than merge -
-  // a merge would silently discard a corrected value that is lower than the
-  // stale one, leaving syncids unable to repair the case it exists for.
-  if (Object.keys(stats).length > 0) {
-    writeIdStats(dir, stats, { replace: true });
+  // Write to cache. A scan that read every file is authoritative, so replace
+  // rather than merge - a merge would silently discard a corrected value that
+  // is lower than the stale one, leaving syncids unable to repair the case it
+  // exists for. A scan that missed a file only raises a cache that is there,
+  // and makes none: the ids in that file may be higher than any it counted.
+  const complete = scan.skipped.length === 0;
+  if (Object.keys(stats).length > 0 && (complete || readIdStats(dir))) {
+    writeIdStats(dir, stats, { replace: complete });
   }
 
-  return stats;
+  return complete ? stats : (readIdStats(dir) ?? {});
+}
+
+/**
+ * Whether the id cache in dir holds what syncIdStats writes from scan: each
+ * prefix the scan counted at its highest id, or at least that after a scan that
+ * missed a file. It does not where the cache could not be written.
+ */
+export function syncedFrom(dir: string, scan: WorkspaceIdScan): boolean {
+  const cached = readIdStats(dir) ?? {};
+  const complete = scan.skipped.length === 0;
+  return Object.entries(highestIds(scan)).every(([prefix, max = 0]) => {
+    const held = cached[prefix as IdPrefix] ?? 0;
+    return complete ? held === max : held >= max;
+  });
 }
 
 /**

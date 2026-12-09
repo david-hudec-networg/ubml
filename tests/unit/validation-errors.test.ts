@@ -60,6 +60,16 @@ describe('formatValidationError', () => {
       expect(result.message).toBe('Unknown property: "unknownProp"');
     });
 
+    it('sends actors at the root of a process document to actors.ubml.yaml', () => {
+      const error: RawAjvError = {
+        keyword: 'additionalProperties',
+        params: { additionalProperty: 'actors' },
+        instancePath: '',
+      };
+
+      expect(formatValidationError(error).hint).toBe('Actors belong in actors.ubml.yaml, not in a process document.');
+    });
+
     it('should suggest RACI nesting for RACI properties', () => {
       const error: RawAjvError = {
         keyword: 'additionalProperties',

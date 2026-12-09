@@ -8,6 +8,7 @@
 
 import { Command } from 'commander';
 import chalk from 'chalk';
+import { relative, sep } from 'path';
 import {
   getAllElementTypes,
   getElementTypeInfo,
@@ -20,7 +21,7 @@ import {
   parseIdNumber,
   type IdPrefix,
 } from '../../metadata.js';
-import { scanWorkspaceIds, getNextAvailableId, readIdStats, syncIdStats } from '../../node/id-scanner';
+import { scanWorkspaceIds, getNextAvailableId, readIdStats, syncIdStats, skippedNote, syncedFrom, getIdCachePath } from '../../node/id-scanner';
 import { header, subheader, dim, highlight, code } from '../formatters/text';
 
 // =============================================================================
@@ -84,7 +85,7 @@ function showIdPatterns(): void {
   console.log();
   console.log(dim(`ID Ranges:`));
   console.log(dim(`  • 'ubml init' templates start at: ${formatId('XX' as IdPrefix, ID_CONFIG.initOffset).replace('XX', '<PREFIX>')}`));
-  console.log(dim(`  • 'ubml add' templates start at:  ${formatId('XX' as IdPrefix, ID_CONFIG.addOffset).replace('XX', '<PREFIX>')}`));
+  console.log(dim(`  • 'ubml add' templates start where 'ubml nextid' does: the next ten past the highest id of a type, or ${formatId('XX' as IdPrefix, ID_CONFIG.addOffset).replace('XX', '<PREFIX>')} for a type with none`));
   console.log();
   console.log(dim('Best Practice: Use gaps of 10 for easy insertion'));
   console.log(dim('  ✓ AC00010, AC00020, AC00030'));
@@ -152,6 +153,8 @@ function showNextId(prefix: string, options: { dir?: string; scan?: boolean }): 
     // Scan workspace for existing IDs
     const scan = scanWorkspaceIds(dir);
     const existingIds = scan.idsByPrefix.get(idPrefix) ?? new Set();
+    const note = skippedNote(scan, dir);
+    if (note) console.error(chalk.yellow(note));
     
     if (scan.filesScanned === 0) {
       console.log(dim(`  (No UBML files found in workspace)`));
@@ -283,7 +286,10 @@ function doSyncIds(options: { dir: string }): void {
   const existingStats = readIdStats(dir);
   
   // Sync from files
-  const newStats = syncIdStats(dir);
+  const scan = scanWorkspaceIds(dir);
+  const note = skippedNote(scan, dir);
+  if (note) console.error(chalk.yellow(note));
+  const newStats = syncIdStats(dir, scan);
   
   if (!newStats) {
     console.error(chalk.red('No workspace file found in: ' + dir));
@@ -292,12 +298,23 @@ function doSyncIds(options: { dir: string }): void {
     process.exit(1);
   }
   
+  if (note && !existingStats) {
+    console.log('No idStats written, as the ids in what could not be read may be higher than those counted.');
+    console.log();
+    return;
+  }
+
   if (Object.keys(newStats).length === 0) {
     console.log('No IDs found in workspace files.');
     console.log();
     return;
   }
   
+  if (!syncedFrom(dir, scan)) {
+    console.error(chalk.red(`Error: Could not write ${relative(process.cwd(), getIdCachePath(dir)).split(sep).join('/')}, so the id cache is as it was.`));
+    process.exit(1);
+  }
+
   console.log('Updated idStats in workspace document:');
   console.log();
   
@@ -309,7 +326,9 @@ function doSyncIds(options: { dir: string }): void {
   }
   
   console.log();
-  console.log(chalk.green('✓ idStats synced from file contents'));
+  console.log(note
+    ? chalk.yellow('idStats raised from the files that could be read; none was lowered')
+    : chalk.green('✓ idStats synced from file contents'));
   console.log();
 }
 

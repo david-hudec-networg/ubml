@@ -4,7 +4,7 @@
  * File system operations for validating UBML documents.
  */
 
-import { resolve, basename, dirname } from 'path';
+import { resolve, basename, dirname, relative, sep } from 'path';
 import { type FileSystem, nodeFS } from './fs.js';
 import { parseFile } from './parser.js';
 import { 
@@ -301,7 +301,8 @@ async function findSkippedUBMLFiles(
  * Validate all UBML documents in a workspace directory.
  * 
  * If a workspace file exists with a `documents` array, those files are validated.
- * Otherwise, all *.{type}.ubml.yaml files are discovered and validated.
+ * Otherwise, every file named for a document type (process.ubml.yaml,
+ * order-fulfillment.process.ubml.yaml) is discovered and validated.
  * 
  * @param dir - Directory to validate
  * @param options - Validation options
@@ -467,6 +468,11 @@ async function checkSourceFiles(
   return errors;
 }
 
+/** A file's name in the messages about it: its path from the workspace folder, with forward slashes. */
+function nameInWorkspace(dir: string, filepath: string): string {
+  return relative(dir, filepath).split(sep).join('/');
+}
+
 export async function validateWorkspace(
   dir: string,
   options: ValidateOptions = {}
@@ -516,6 +522,9 @@ export async function validateWorkspace(
     const warnings: FileValidationWarning[] = convertParseWarnings(parseResult.warnings, filepath);
     
     if (parseResult.ok && parseResult.document) {
+      // Messages name a document by meta.filename. Its path in the workspace,
+      // not a bare name, tells two files of one name in two folders apart.
+      parseResult.document.meta.filename = nameInWorkspace(absoluteDir, filepath);
       documents.push(parseResult.document);
     }
     
@@ -549,15 +558,15 @@ export async function validateWorkspace(
   const skippedFiles = await findSkippedUBMLFiles(absoluteDir, fs, files);
   const skippedWarnings: WorkspaceWarning[] = skippedFiles.map(file => ({
     code: 'SKIPPED_FILE',
-    message: `File "${file}" not validated (doesn't match *.{type}.ubml.yaml pattern)`,
-    suggestion: 'Valid patterns: *.process.ubml.yaml, *.actors.ubml.yaml, *.entities.ubml.yaml, etc.',
+    message: `File "${file}" not validated (its name is neither <type>.ubml.yaml nor <name>.<type>.ubml.yaml)`,
+    suggestion: 'Name it for its type, as actors.ubml.yaml, with a business domain in front once a file is split (billing.actors.ubml.yaml); a further process file is named for its process: order-fulfillment.process.ubml.yaml',
     files: [file],
   }));
 
   // Distribute validation errors/warnings to file results
   for (const error of validationResult.errors) {
     if (error.filepath) {
-      const fileResult = fileResults.find(f => f.path.endsWith(error.filepath!));
+      const fileResult = fileResults.find(f => nameInWorkspace(absoluteDir, f.path) === error.filepath);
       if (fileResult) {
         fileResult.errors.push(error as FileValidationError);
         fileResult.valid = false;
@@ -567,7 +576,7 @@ export async function validateWorkspace(
 
   for (const warning of validationResult.warnings) {
     if (warning.filepath) {
-      const fileResult = fileResults.find(f => f.path.endsWith(warning.filepath!));
+      const fileResult = fileResults.find(f => nameInWorkspace(absoluteDir, f.path) === warning.filepath);
       if (fileResult) {
         fileResult.warnings.push(warning as FileValidationWarning);
       }

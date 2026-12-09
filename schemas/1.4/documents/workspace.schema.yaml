@@ -20,12 +20,12 @@ description: |
   business area is inside it or explicitly referenced from it.
   
   WORKSPACE STRUCTURE:
-  A typical UBML workspace contains:
-  - One workspace.ubml.yaml (this file)
-  - One or more process files (*.process.ubml.yaml)
-  - Actor definitions (*.actors.ubml.yaml)
-  - Information model (*.entities.ubml.yaml)
-  - And other domain-specific files
+  A workspace starts with one file per document type, as `ubml init` writes
+  them: this file, process.ubml.yaml, actors.ubml.yaml and so on. Each
+  further process gets a file of its own (order-fulfillment.process.ubml.yaml),
+  and any other model file that grows too big to read in one go is split by
+  business domain (billing.entities.ubml.yaml); sources, insights, the
+  glossary and the strategy stay one file each.
   
   FILE NAMING: *.workspace.ubml.yaml
   Example: acme-order-management.workspace.ubml.yaml
@@ -43,8 +43,8 @@ x-ubml-cli:
   gettingStarted:
     - "Create a workspace file with name and description"
     - "Add process files for your business processes"
-    - "Add actor files to define roles and teams"
-    - "Add entity files for your information model"
+    - "Define roles and teams in actors.ubml.yaml"
+    - "Model your information in entities.ubml.yaml"
   exampleFilename: "acme-project.workspace.ubml.yaml"
 
 # Common properties that appear in all/most document types

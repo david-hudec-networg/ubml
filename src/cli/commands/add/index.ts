@@ -9,8 +9,8 @@
 import { Command } from 'commander';
 import chalk from 'chalk';
 import { existsSync, writeFileSync, readdirSync, mkdirSync } from 'fs';
-import { join, resolve, basename } from 'path';
-import { findWorkspaceFile } from '../../../node/id-scanner';
+import { join, resolve, basename, dirname, relative, sep } from 'path';
+import { findWorkspaceFile, getIdCachePath, nextIdNumber, owningWorkspace, readIdStats, scanWorkspaceIds, skippedNote, syncedFrom, syncIdStats } from '../../../node/id-scanner';
 import {
   getDocumentTypeInfo,
   getSuggestedNextStep,
@@ -19,11 +19,13 @@ import {
   DOCUMENT_TYPES, 
   type DocumentType,
   detectDocumentType,
+  parseIdNumber,
+  type IdPrefix,
 } from '../../../metadata.js';
 import { INDENT, success, highlight, code, dim } from '../../formatters/text';
 import { toKebabCase } from '../../../utils/index.js';
 import { createCommentedTemplate } from './templates.js';
-import { SCAFFOLDED_TYPES } from '../init';
+import { hasUbmlFiles, ONE_FILE_TYPES, PER_PROCESS_TYPES, refuseNestedWorkspace, SCAFFOLDED_TYPES } from '../init';
 
 /**
  * Find existing UBML files in a directory.
@@ -49,19 +51,52 @@ function findExistingUbmlFiles(dir: string): { path: string; type: DocumentType 
 }
 
 /**
+ * The UBML files of the workspace dir belongs to, in its folder and every folder
+ * below but those holding a workspace of their own; outside a workspace, dir's.
+ */
+function workspaceFiles(dir: string): { path: string; type: DocumentType }[] {
+  const top = owningWorkspace(dir);
+  if (!top) return findExistingUbmlFiles(dir);
+  const files: { path: string; type: DocumentType }[] = [];
+  const visit = (at: string): void => {
+    files.push(...findExistingUbmlFiles(at));
+    try {
+      for (const entry of readdirSync(at, { withFileTypes: true })) {
+        const sub = join(at, entry.name);
+        if (entry.isDirectory() && !entry.name.startsWith('.') && !findWorkspaceFile(sub)) visit(sub);
+      }
+    } catch {
+      // A folder that cannot be read holds nothing to list.
+    }
+  };
+  visit(top);
+  return files;
+}
+
+/**
  * Get existing document types in the workspace.
  */
 function getExistingTypes(dir: string): DocumentType[] {
-  const files = findExistingUbmlFiles(dir);
-  return [...new Set(files.map((f) => f.type))];
+  return [...new Set(workspaceFiles(dir).map((f) => f.type))];
+}
+
+/**
+ * The command that makes a suggested document in dir: init makes the
+ * workspace, or add where dir holds UBML files init will not write over, and
+ * add makes the rest.
+ */
+function runFor(type: DocumentType, dir: string): string {
+  if (type !== 'workspace') return `ubml add ${type}`;
+  return hasUbmlFiles(dir) ? 'ubml add workspace' : 'ubml init .';
 }
 
 /**
  * Show what can be added and suggest next steps.
  */
 function showWhatCanBeAdded(dir: string): void {
-  const existingTypes = getExistingTypes(dir);
-  const existingFiles = findExistingUbmlFiles(dir);
+  const existingFiles = workspaceFiles(dir);
+  const existingTypes = [...new Set(existingFiles.map((f) => f.type))];
+  const top = owningWorkspace(dir) ?? dir;
 
   console.log();
   console.log(chalk.bold.cyan('UBML Document Types'));
@@ -71,7 +106,7 @@ function showWhatCanBeAdded(dir: string): void {
   if (existingFiles.length > 0) {
     console.log(chalk.bold('Existing files:'));
     for (const file of existingFiles) {
-      console.log(INDENT + success('✓') + ' ' + basename(file.path) + dim(` (${file.type})`));
+      console.log(INDENT + success('✓') + ' ' + relative(top, file.path).split(sep).join('/') + dim(` (${file.type})`));
     }
     console.log();
   }
@@ -85,7 +120,7 @@ function showWhatCanBeAdded(dir: string): void {
       console.log(INDENT + highlight(nextStep.type) + ' - ' + info.title);
       console.log(INDENT + dim(nextStep.reason));
       console.log();
-      console.log(INDENT + 'Run: ' + code(`ubml add ${nextStep.type}`));
+      console.log(INDENT + 'Run: ' + code(runFor(nextStep.type, dir)));
       console.log();
     }
   }
@@ -111,33 +146,35 @@ function showWhatCanBeAdded(dir: string): void {
     console.log(INDENT + code(command.padEnd(36)) + dim(`# Creates ${file}`));
   };
   const unheld = DOCUMENT_TYPES.find((type) => type !== 'workspace' && !existingTypes.includes(type));
-  if (unheld) example(`ubml add ${unheld}`, `${getDefaultName(unheld, dir)}.${unheld}.ubml.yaml`);
+  if (unheld) example(`ubml add ${unheld}`, `${unheld}.ubml.yaml`);
   example('ubml add process order-fulfillment', 'order-fulfillment.process.ubml.yaml');
   console.log();
 }
 
 /**
- * Get default name for a document type.
+ * The outermost folder at or above dir that holds a workspace file, since
+ * `ubml validate` run there checks every file below it, nested workspaces too.
  */
-function getDefaultName(type: DocumentType, dir: string): string {
-  const defaults: Record<DocumentType, string> = {
-    workspace: basename(dir) || 'my-workspace',
-    process: 'sample',
-    actors: 'organization',
-    entities: 'data-model',
-    hypotheses: 'analysis',
-    scenarios: 'scenarios',
-    strategy: 'strategy',
-    metrics: 'kpis',
-    mining: 'mining',
-    views: 'views',
-    links: 'links',
-    glossary: 'glossary',
-    sources: 'sources',
-    insights: 'insights',
-  };
+function workspaceRoot(dir: string): string | undefined {
+  let root: string | undefined;
+  for (let at = dir; ; at = dirname(at)) {
+    if (findWorkspaceFile(at)) root = at;
+    if (dirname(at) === at) return root;
+  }
+}
 
-  return defaults[type] || type;
+/**
+ * Where a new document's sample ids of each type start: where ubml nextid would,
+ * after the highest id of that type under root, read from the files rather than
+ * the id cache. The file being overwritten does not count, so --force keeps its ids.
+ */
+function sampleIdStarts(root: string, overwritten: string): (prefix: IdPrefix) => number {
+  const scan = scanWorkspaceIds(root, overwritten);
+  const note = skippedNote(scan, root);
+  if (note) console.error(chalk.yellow(note));
+  const { idsByPrefix } = scan;
+  return (prefix) =>
+    nextIdNumber([...(idsByPrefix.get(prefix) ?? [])].reduce((max, id) => Math.max(max, parseIdNumber(id) ?? 0), 0));
 }
 
 /**
@@ -151,8 +188,8 @@ function addDocument(
   const dir = resolve(options.dir);
   
   // Warn if not in a workspace
-  if (!findWorkspaceFile(dir)) {
-    console.log(chalk.yellow('Note: No workspace found. Run "ubml init ." first.'));
+  if (!owningWorkspace(dir)) {
+    console.log(chalk.yellow('Note: No workspace found.'));
   }
   
   const info = getDocumentTypeInfo(type);
@@ -162,8 +199,15 @@ function addDocument(
   }
 
   // Generate filename
-  const baseName = name ? toKebabCase(name) : getDefaultName(type, dir);
-  const filename = `${baseName}.${type}.ubml.yaml`;
+  const named = name ? toKebabCase(name) : '';
+  if (name && !named && /[\p{L}\p{N}]/u.test(name)) {
+    console.error(chalk.red(`Error: No file name can be made from "${name}".`));
+    console.error();
+    console.error('Name it in Latin letters or digits; the name inside the file can say more.');
+    process.exit(1);
+  }
+  const baseName = named || (type === 'workspace' ? toKebabCase(basename(dir)) || 'my-workspace' : '');
+  const filename = baseName ? `${baseName}.${type}.ubml.yaml` : `${type}.ubml.yaml`;
   const filepath = join(dir, filename);
 
   const held = findExistingUbmlFiles(dir).filter((f) => f.type === type);
@@ -174,14 +218,24 @@ function addDocument(
     console.error('A folder holds one workspace. Edit that one.');
     process.exit(1);
   }
+  if (type === 'workspace') refuseNestedWorkspace(dir, options.force);
 
-  const sameType = name ? undefined : held.find((f) => f.path !== filepath);
+  const oneFile = (ONE_FILE_TYPES as readonly DocumentType[]).includes(type);
+  const sameType = type === 'workspace' || (named && !oneFile) ? undefined : workspaceFiles(dir).find((f) => f.type === type);
   if (sameType) {
     const article = /^[aeiou]/.test(type) ? 'an' : 'a';
-    console.error(chalk.red(`Error: This workspace already has ${article} ${type} document: ${basename(sameType.path)}`));
+    const where = relative(owningWorkspace(dir) ?? dir, sameType.path).split(sep).join('/');
+    console.error(chalk.red(`Error: This workspace already has ${article} ${type} document: ${where}`));
     console.error();
-    console.error('Add to that one, or name another:');
-    console.error(INDENT + code(`ubml add ${type} <name>`));
+    if (oneFile) {
+      console.error(`Add to that one: a workspace keeps one ${type} file.`);
+    } else if ((PER_PROCESS_TYPES as readonly DocumentType[]).includes(type)) {
+      console.error(`One ${type} file per process, named for it:`);
+      console.error(INDENT + code(`ubml add ${type} <name>`));
+    } else {
+      console.error('Add to that one; split it by business domain once it is too big to read in one go:');
+      console.error(INDENT + code(`ubml add ${type} <domain>`));
+    }
     process.exit(1);
   }
 
@@ -195,11 +249,25 @@ function addDocument(
   }
 
   // Create template - prefer commented template for better analyst guidance
-  const content = createCommentedTemplate(type, name || baseName);
+  const root = workspaceRoot(dir) ?? dir;
+  const title = (named && name) || (type === 'workspace' ? basename(dir).replace(/^\.+/, '') : '') || baseName || type;
+  const content = createCommentedTemplate(type, title, sampleIdStarts(root, filepath));
 
   // Write file
   mkdirSync(dir, { recursive: true });
   writeFileSync(filepath, content);
+  // An id cache left by `ubml syncids`, here or in a folder above, would otherwise hand out the ids just written.
+  for (let at = dir; ; at = dirname(at)) {
+    if (readIdStats(at)) {
+      const scan = scanWorkspaceIds(at);
+      syncIdStats(at, scan);
+      if (!syncedFrom(at, scan)) {
+        const cache = relative(process.cwd(), getIdCachePath(at)).split(sep).join('/');
+        console.error(chalk.yellow(`Could not write ${cache}, so ubml nextid may hand out an id this file holds; run ubml syncids once it can be written.`));
+      }
+    }
+    if (at === root || dirname(at) === at) break;
+  }
 
   console.log();
   console.log(success('✓') + ' Created ' + highlight(filename));
@@ -230,7 +298,7 @@ function addDocument(
   if (nextStep) {
     console.log(chalk.bold('Then:'));
     console.log(INDENT + 'Add ' + highlight(nextStep.type) + ' - ' + nextStep.reason);
-    console.log(INDENT + 'Run: ' + code(`ubml add ${nextStep.type}`));
+    console.log(INDENT + 'Run: ' + code(runFor(nextStep.type, dir)));
     console.log();
   }
 }
@@ -260,7 +328,7 @@ Examples:
   ubml add process customer-onboarding
 
   ${chalk.dim('# Add actors to a subdirectory')}
-  ubml add actors sales-team --dir ./sales
+  ubml add actors sales --dir ./sales
 
 Document Types:
 ${DOCUMENT_TYPES.map(type => {

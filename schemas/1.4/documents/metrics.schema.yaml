@@ -3,7 +3,7 @@
 # ============================================================================
 # Schema for .metrics.ubml.yaml files - KPIs and ROI analysis definitions.
 #
-# FILE PATTERN: *.metrics.ubml.yaml
+# FILE PATTERN: metrics.ubml.yaml, or <domain>.metrics.ubml.yaml once split
 # ============================================================================
 
 $schema: "https://json-schema.org/draft/2020-12/schema"
@@ -26,15 +26,17 @@ description: |
   - Continuous improvement
 
   HOW MANY FILES?
-  Metrics are a shared catalog: one set of definitions for the whole workspace.
-  It can be split into several files by initiative; metric ids stay unique
-  across the workspace, whichever file holds them.
+  Metrics are a shared catalog: one set of definitions for the whole workspace,
+  held in one file until it grows too big to read in one go. It is then split
+  into several files by business domain, never by initiative, sprint, source,
+  system or whatever subject arrived first; metric ids stay unique across the
+  workspace, whichever file holds them.
   
-  FILE NAMING: *.metrics.ubml.yaml
+  FILE NAMING: metrics.ubml.yaml, or <domain>.metrics.ubml.yaml once split
   Examples:
-    - process-kpis.metrics.ubml.yaml
-    - automation-roi.metrics.ubml.yaml
-    - performance-targets.metrics.ubml.yaml
+    - metrics.ubml.yaml
+    - billing.metrics.ubml.yaml
+    - customer-service.metrics.ubml.yaml
 
 # CLI metadata - structured data for tooling
 x-ubml-cli:
@@ -52,7 +54,7 @@ x-ubml-cli:
     - "Set baseline and target values"
     - "Define thresholds for performance levels"
     - "Add ROI analysis for improvement initiatives"
-  exampleFilename: "process-kpis.metrics.ubml.yaml"
+  exampleFilename: "metrics.ubml.yaml"
 
 type: object
 additionalProperties: false
@@ -110,21 +112,21 @@ properties:
     description: |
       ROI analysis definitions, keyed by ROI ID.
       
-      ROI IDs follow the ROI### pattern (e.g., ROI001, ROI002).
+      ROI IDs follow the ROI### pattern (e.g., ROI00001, ROI00002).
       
       Example:
         roiAnalyses:
-          ROI001:
+          ROI00001:
             name: "Process Automation Business Case"
             analysisPeriod: 36
             discountRate: 0.08
             costs:
               - name: "Software License"
-                amount: 50000
+                amount: { amount: 50000, currency: "EUR" }
                 timing: one-time
             benefits:
               - name: "Labor Savings"
-                amount: 40000
+                amount: { amount: 40000, currency: "EUR" }
                 timing: recurring
                 frequency: annually
     type: object

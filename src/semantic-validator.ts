@@ -252,8 +252,8 @@ function findInsight(
  * import { parse } from 'ubml';
  * import { validateDocuments } from 'ubml';
  * 
- * const doc1 = parse(yaml1, 'actors.actors.ubml.yaml');
- * const doc2 = parse(yaml2, 'process.process.ubml.yaml');
+ * const doc1 = parse(yaml1, 'actors.ubml.yaml');
+ * const doc2 = parse(yaml2, 'process.ubml.yaml');
  * 
  * const result = validateDocuments([doc1.document!, doc2.document!]);
  * if (!result.valid) {
@@ -427,22 +427,26 @@ export function validateDocuments(
 /**
  * Document type multiplicity rules.
  * Defines how many files of each type are expected/allowed in a workspace.
+ * Only a second singleton is warned about. How the files are laid out is P3.4:
+ * one per type to start and one per process, a catalog split by business
+ * domain once its file outgrows a reading, and sources and insights one file
+ * each, tagged by topic.
  */
 export const DOCUMENT_MULTIPLICITY: Record<DocumentType, 'singleton' | 'catalog' | 'multiple'> = {
   workspace: 'singleton',   // Exactly one per workspace
   glossary: 'singleton',    // Should be unified for consistency
   strategy: 'singleton',    // Single strategic context
-  actors: 'catalog',        // Shared definitions, can split for large orgs
+  actors: 'catalog',        // Shared definitions, can split by domain
   entities: 'catalog',      // Shared definitions, can split by domain
-  metrics: 'catalog',       // Shared definitions, can split by initiative
-  sources: 'multiple',      // One per source or grouped by date/domain
-  insights: 'catalog',      // Shared knowledge, can split by domain
+  metrics: 'catalog',       // Shared definitions, can split by domain
+  sources: 'multiple',      // One file, tagged by topic (P3.4); a second is not warned about, as before P3.4
+  insights: 'catalog',      // One file, tagged by topic (P3.4); a second is not warned about, as before P3.4
   process: 'multiple',      // One per business process
-  scenarios: 'multiple',    // Grouped by process or initiative
-  hypotheses: 'multiple',   // One per problem/initiative
-  links: 'multiple',        // Can be split for manageability
-  views: 'multiple',        // Different views for different audiences
-  mining: 'multiple',       // Per data source or analysis
+  scenarios: 'multiple',    // One file, can split by domain
+  hypotheses: 'multiple',   // One file, can split by domain
+  links: 'multiple',        // One per process, beside its process file
+  views: 'multiple',        // One file, can split by domain
+  mining: 'multiple',       // One file, can split by domain
 };
 
 /**

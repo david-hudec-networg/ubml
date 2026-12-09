@@ -6,7 +6,7 @@
 
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { mkdtempSync, rmSync, existsSync, writeFileSync, readFileSync, mkdirSync } from 'fs';
-import { join } from 'path';
+import { basename, dirname, join } from 'path';
 import { tmpdir } from 'os';
 import {
   scanWorkspaceIds,
@@ -15,7 +15,9 @@ import {
   checkIdConflict,
   readIdStats,
   writeIdStats,
+  syncedFrom,
   syncIdStats,
+  skippedNote,
   type IdStats,
 } from '../../src/node/id-scanner.js';
 import { serialize } from '../../src/index.js';
@@ -222,14 +224,52 @@ describe('ID Scanner', () => {
       expect(scan.idsByPrefix.get('ST')?.size).toBe(2);
     });
 
-    it('should handle invalid YAML files gracefully', () => {
+    it('names a file it cannot parse, and counts none of its ids', () => {
       createWorkspaceFile();
-      writeFileSync(join(tempDir, 'invalid.ubml.yaml'), 'invalid: yaml: content:');
-      
+      writeFileSync(join(tempDir, 'invalid.ubml.yaml'), 'processes:\n  PR00099:\n    name: [Billing\n');
+
       const scan = scanWorkspaceIds(tempDir);
-      
-      // Should not throw, just skip the invalid file
-      expect(scan.filesScanned).toBeGreaterThanOrEqual(1);
+
+      expect(scan.skipped).toEqual([join(tempDir, 'invalid.ubml.yaml')]);
+      expect(scan.totalCount).toBe(0);
+      expect(skippedNote(scan, tempDir, tempDir)).toBe('Could not read invalid.ubml.yaml, so the ids in it are not counted. Run ubml validate invalid.ubml.yaml to see why.');
+    });
+
+    it('says nothing when it read every file', () => {
+      createWorkspaceFile();
+
+      expect(skippedNote(scanWorkspaceIds(tempDir), tempDir)).toBeUndefined();
+    });
+
+    it('points at ubml validate for a file it could not read, and not for a folder, which validate says nothing about', () => {
+      createWorkspaceFile();
+      const scan = scanWorkspaceIds(tempDir);
+
+      expect(skippedNote({ ...scan, skipped: [join(tempDir, 'locked')] }, tempDir)).toBe('Could not read locked, so the ids in it are not counted.');
+    });
+
+    it('gives the ubml validate command from where it is run, quoting a path with a space', () => {
+      createWorkspaceFile();
+      const scan = { ...scanWorkspaceIds(tempDir), skipped: [join(tempDir, 'my docs', 'broken.process.ubml.yaml')] };
+
+      expect(skippedNote(scan, tempDir, dirname(tempDir))).toBe(
+        `Could not read my docs/broken.process.ubml.yaml, so the ids in it are not counted. Run ubml validate "${basename(tempDir)}/my docs/broken.process.ubml.yaml" to see why.`
+      );
+    });
+
+    it('sends several files it could not read to ubml validate one by one', () => {
+      createWorkspaceFile();
+      const scan = { ...scanWorkspaceIds(tempDir), skipped: [join(tempDir, 'a.process.ubml.yaml'), join(tempDir, 'b.process.ubml.yaml')] };
+
+      expect(skippedNote(scan, tempDir, tempDir)).toBe('Could not read a.process.ubml.yaml, b.process.ubml.yaml, so the ids in them are not counted. Run ubml validate on each file to see why.');
+    });
+
+    it('names the folder it was asked to scan when that cannot be read, and not one that is not there', () => {
+      const file = join(tempDir, 'notes.txt');
+      writeFileSync(file, '');
+
+      expect(skippedNote(scanWorkspaceIds(file), file, tempDir)).toBe('Could not read notes.txt, so the ids in it are not counted.');
+      expect(scanWorkspaceIds(join(tempDir, 'missing')).skipped).toEqual([]);
     });
   });
 
@@ -349,6 +389,20 @@ describe('ID Scanner', () => {
       expect(ids.get('PR')).toEqual(['PR01000', 'PR01010']);
     });
 
+    it('starts after the highest id the files hold, where getNextAvailableId does', () => {
+      createWorkspaceFile();
+      createFileWithIds('actors.ubml.yaml', {
+        actors: {
+          AC00011: { name: 'Actor 11' },
+        },
+      });
+
+      const ids = getNextAvailableIds([{ prefix: 'AC', count: 2 }], tempDir, { updateStats: false });
+
+      expect(ids.get('AC')).toEqual(['AC00020', 'AC00030']);
+      expect(ids.get('AC')?.[0]).toBe(getNextAvailableId('AC', tempDir).id);
+    });
+
     it('should use cache when available', () => {
       createWorkspaceFile();
       createCacheFile({ AC: 1050 });
@@ -380,6 +434,42 @@ describe('ID Scanner', () => {
   });
 
   describe('syncIdStats', () => {
+    it('raises the cache but lowers nothing when a file could not be read', () => {
+      createWorkspaceFile();
+      createCacheFile({ AC: 1020, PR: 5 });
+      createFileWithIds('actors.ubml.yaml', {
+        actors: {
+          AC00011: { name: 'Actor 11' },
+        },
+      });
+      createFileWithIds('process.ubml.yaml', {
+        processes: {
+          PR00030: { name: 'Process 30' },
+        },
+      });
+      writeFileSync(join(tempDir, 'billing.actors.ubml.yaml'), 'actors: [AC01020');
+      const scan = scanWorkspaceIds(tempDir);
+
+      const stats = syncIdStats(tempDir, scan);
+
+      expect(readCacheFile()).toEqual({ AC: 1020, PR: 30 });
+      expect(stats).toEqual({ AC: 1020, PR: 30 });
+      expect(syncedFrom(tempDir, scan)).toBe(true);
+    });
+
+    it('makes no cache from a scan that missed a file', () => {
+      createWorkspaceFile();
+      createFileWithIds('actors.ubml.yaml', {
+        actors: {
+          AC00011: { name: 'Actor 11' },
+        },
+      });
+      writeFileSync(join(tempDir, 'billing.actors.ubml.yaml'), 'actors: [AC01020');
+
+      expect(syncIdStats(tempDir)).toEqual({});
+      expect(readCacheFile()).toBeUndefined();
+    });
+
     it('should lower a cached value that is ahead of the files', () => {
       createWorkspaceFile();
       createCacheFile({ AC: 1020 });
@@ -441,6 +531,23 @@ describe('ID Scanner', () => {
       
       const cache = readCacheFile();
       expect(cache?.AC).toBe(1050);
+    });
+  });
+
+  describe('syncedFrom', () => {
+    it('tells whether the cache holds what a sync from a scan writes', () => {
+      createWorkspaceFile();
+      createCacheFile({ AC: 5 });
+      createFileWithIds('actors.ubml.yaml', {
+        actors: {
+          AC00011: { name: 'Actor 11' },
+        },
+      });
+      const scan = scanWorkspaceIds(tempDir);
+
+      expect(syncedFrom(tempDir, scan)).toBe(false);
+      syncIdStats(tempDir, scan);
+      expect(syncedFrom(tempDir, scan)).toBe(true);
     });
   });
 
