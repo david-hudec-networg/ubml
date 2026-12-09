@@ -103,7 +103,7 @@ UML is a comprehensive software modeling language with 14 diagram types. UBML us
 |-----------------------|-------------|----------|
 | **Component Diagram** | Software components, their interfaces, and dependencies. | UBML has no software architecture model. `Actor.type: system` names a system but doesn't decompose it into components. |
 | **Deployment Diagram** | Hardware nodes, execution environments, and artifact deployment. | Completely out of scope. UBML has `Location` but no concept of servers, containers, or deployment topology. |
-| **Package Diagram** | Namespace organization of model elements. | UBML files organize by domain (P3.4) but have no formal package/namespace mechanism. |
+| **Package Diagram** | Namespace organization of model elements. | UBML gives each process a file of its own and splits other files by business domain once they outgrow a reading (P3.4), but there is no formal package/namespace mechanism. |
 | **Composite Structure Diagram** | Internal structure of a class/component at runtime. | No equivalent. UBML entities don't have internal structural decomposition with ports and connectors. |
 | **Profile Diagram** | Stereotype definitions extending UML metaclasses. | UBML has `custom` fields for extension but no formal metamodel extension mechanism. |
 | **Object Diagram** | Instance-level snapshot of objects and their values. | UBML models types (entities, actors), not instances. No snapshot of actual data values. |
