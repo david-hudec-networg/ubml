@@ -366,6 +366,15 @@ describe('CLI Add Command', () => {
       expect(ubml(['schema', type], tempDir).output).not.toMatch(/Use ubml add/);
     });
 
+    it.each(SCAFFOLDED_TYPES.filter((type) => type !== 'workspace'))('from ubml help %s, in a workspace ubml init --minimal made', (type) => {
+      ubml(['init', '.', '--minimal'], tempDir);
+      const printed = ubml(['help', type], tempDir).output.match(/--minimal, (ubml add \S+) writes/)?.[1];
+
+      expect(printed).toBe(`ubml add ${type}`);
+      expect(failed(runAsPrinted([printed as string], tempDir))).toEqual([]);
+      expect(existsSync(join(tempDir, `${type}.ubml.yaml`))).toBe(true);
+    });
+
     it('from ubml schema workspace, which points at init rather than add', () => {
       const printed = ubml(['schema', 'workspace'], tempDir).output.match(/Use (ubml .+?) to create/)?.[1];
 

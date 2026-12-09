@@ -199,6 +199,13 @@ describe('CLI Help Command', () => {
     it('says what --minimal leaves out', () => {
       expect(runUbml('help workflow').stdout).toContain('--minimal writes only the workspace');
     });
+
+    it.each(SCAFFOLDED_TYPES.filter((type) => type !== 'workspace'))('says what writes %s.ubml.yaml where init --minimal left it out', (type) => {
+      const line = `In a workspace made by ubml init --minimal, ubml add ${type} writes ${type}.ubml.yaml`;
+
+      expect(runUbml(`help ${type}`).stdout).toContain(line);
+      expect(runUbml(`schema ${type}`).stdout).toContain(line);
+    });
   });
 
   describe('help backfill', () => {

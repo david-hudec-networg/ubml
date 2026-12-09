@@ -113,6 +113,16 @@ export function addCommandFor(type: DocumentType): string | undefined {
 }
 
 /**
+ * The command that writes a type's file in a workspace `ubml init --minimal`
+ * made, which holds the workspace alone: none for the workspace itself or for
+ * a type `init` does not scaffold, whose command `addCommandFor` already gives.
+ */
+export function minimalStartFor(type: DocumentType): string | undefined {
+  if (type === 'workspace' || !(SCAFFOLDED_TYPES as readonly DocumentType[]).includes(type)) return undefined;
+  return `ubml add ${type}`;
+}
+
+/**
  * The names a type's files take: the one named for it, then a process's name
  * for each further process, or a business domain's once the file is split (P3.4).
  */

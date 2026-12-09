@@ -26,7 +26,7 @@ import {
   type DocumentType,
 } from '../../metadata.js';
 import { INDENT, header, subheader, dim, code, highlight, descriptionLines } from '../formatters/text';
-import { SCAFFOLDED_TYPES, addCommandFor, fileNamesFor } from './init';
+import { SCAFFOLDED_TYPES, addCommandFor, fileNamesFor, minimalStartFor } from './init';
 
 // =============================================================================
 // Helpers
@@ -261,6 +261,8 @@ function showDocumentHelp(docType: string): void {
   
   console.log(subheader('Quick Start'));
   for (const line of howToStart(docType as DocumentType)) console.log(INDENT + line);
+  const first = minimalStartFor(docType as DocumentType);
+  if (first) console.log(INDENT + dim('In a workspace made by ') + code('ubml init --minimal') + dim(', ') + code(first) + dim(` writes ${docType}.ubml.yaml`));
   console.log();
 }
 

@@ -24,7 +24,7 @@ import {
 import { DOCUMENT_TYPES, type DocumentType } from '../../metadata.js';
 import { documentSchemas } from '../../generated/bundled.js';
 import { INDENT, header, subheader, dim, success, highlight, code, descriptionLines } from '../formatters/text';
-import { addCommandFor, fileNamesFor } from './init';
+import { addCommandFor, fileNamesFor, minimalStartFor } from './init';
 
 /** Where a property's description starts: under its name, one step in. */
 const DESCRIPTION_INDENT = INDENT + INDENT + '  ';
@@ -190,6 +190,8 @@ function displayDocumentType(type: DocumentType, options: { properties?: boolean
     console.log('Use ' + code(`ubml schema ${type} --properties`) + ' to see all available properties.');
     const another = addCommandFor(type);
     if (another) console.log('Use ' + code(another) + ' to create a new file of this type.');
+    const first = minimalStartFor(type);
+    if (first) console.log('In a workspace made by ' + code('ubml init --minimal') + ', ' + code(first) + ` writes ${type}.ubml.yaml.`);
     console.log();
   }
 }
