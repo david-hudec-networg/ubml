@@ -102,6 +102,15 @@ describe('CLI Init Command', () => {
       const workspaceFile = files.find(f => f.endsWith('.workspace.ubml.yaml'));
       expect(workspaceFile).toBeDefined();
     });
+
+    it('names the workspace of an accented folder without the accents, and titles it with them', () => {
+      const folder = join(tempDir, 'Příjem');
+      mkdirSync(folder);
+
+      expect(runUbml('init . --minimal', folder).exitCode).toBe(0);
+
+      expect(readFileSync(join(folder, 'prijem.workspace.ubml.yaml'), 'utf8')).toMatch(/^name: "?Příjem"?$/m);
+    });
   });
 
   describe('init inside a workspace', () => {

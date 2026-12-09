@@ -494,6 +494,12 @@ describe('CLI Add Command', () => {
       expect(readFileSync(join(tempDir, 'inner', 'shipping.process.ubml.yaml'), 'utf8')).toContain('  PR00020:\n');
     });
 
+    it('keeps the letters of an accented name in its file name and its title', () => {
+      expect(ubml(['add', 'process', 'Příjem objednávky'], tempDir).status).toBe(0);
+
+      expect(readFileSync(join(tempDir, 'prijem-objednavky.process.ubml.yaml'), 'utf8')).toContain('name: "Příjem Objednávky"');
+    });
+
     it('names the workspace the folder already has rather than offer to overwrite it or add a second', () => {
       const before = readdirSync(tempDir).sort();
 

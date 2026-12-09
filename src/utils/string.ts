@@ -1,10 +1,13 @@
 /**
- * Convert a string to kebab-case format.
+ * Convert a string to kebab-case format. An accented letter keeps its plain
+ * form (Příjem becomes prijem); a letter with none, such as ł or ß, is dropped.
  * @param name - The string to convert
  * @returns The kebab-cased string
  */
 export function toKebabCase(name: string): string {
   return name
+    .normalize('NFKD')
+    .replace(/\p{M}/gu, '')
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '');
