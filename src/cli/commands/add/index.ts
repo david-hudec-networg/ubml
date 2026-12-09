@@ -206,7 +206,7 @@ function addDocument(
     console.error('Name it in Latin letters or digits; the name inside the file can say more.');
     process.exit(1);
   }
-  const baseName = named || (type === 'workspace' ? basename(dir) || 'my-workspace' : '');
+  const baseName = named || (type === 'workspace' ? toKebabCase(basename(dir)) || 'my-workspace' : '');
   const filename = baseName ? `${baseName}.${type}.ubml.yaml` : `${type}.ubml.yaml`;
   const filepath = join(dir, filename);
 
@@ -250,7 +250,8 @@ function addDocument(
 
   // Create template - prefer commented template for better analyst guidance
   const root = workspaceRoot(dir) ?? dir;
-  const content = createCommentedTemplate(type, (named && name) || baseName || type, sampleIdStarts(root, filepath));
+  const title = (named && name) || (type === 'workspace' ? basename(dir).replace(/^\.+/, '') : '') || baseName || type;
+  const content = createCommentedTemplate(type, title, sampleIdStarts(root, filepath));
 
   // Write file
   mkdirSync(dir, { recursive: true });

@@ -368,7 +368,7 @@ function initCurrentDirectory(name: string, options: InitOptions): void {
   const workspaceDir = name === '.' || name.startsWith('.') || name.startsWith('/') 
     ? resolve(name)
     : resolve('.', name);
-  const safeName = toKebabCase(name === '.' ? basename(process.cwd()) : name);
+  const safeName = toKebabCase(name === '.' ? basename(process.cwd()) : name) || 'my-workspace';
 
   refuseNestedWorkspace(workspaceDir, options.force);
 

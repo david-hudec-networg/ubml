@@ -630,6 +630,26 @@ describe('CLI Add Command', () => {
     expect(readFileSync(join(tempDir, 'shipping.process.ubml.yaml'), 'utf8')).toContain('  PR01010:\n');
   });
 
+  it('names a workspace file validate reads for a folder whose own name gives none, such as a dot folder or one in Japanese', () => {
+    for (const folder of ['.hidden', '東京']) mkdirSync(join(tempDir, folder));
+
+    expect(ubml(['add', 'workspace'], join(tempDir, '.hidden')).status).toBe(0);
+    expect(ubml(['init', '.', '--minimal'], join(tempDir, '東京')).status).toBe(0);
+
+    expect(readdirSync(join(tempDir, '.hidden')).filter((f) => f.endsWith('.ubml.yaml'))).toEqual(['hidden.workspace.ubml.yaml']);
+    expect(readdirSync(join(tempDir, '東京')).filter((f) => f.endsWith('.ubml.yaml'))).toEqual(['my-workspace.workspace.ubml.yaml']);
+    expect(ubml(['validate', '.'], join(tempDir, '.hidden')).output).toContain('1 file validated');
+    expect(readFileSync(join(tempDir, '.hidden', 'hidden.workspace.ubml.yaml'), 'utf8')).toMatch(/^name: "?Hidden"?$/m);
+  });
+
+  it('titles a workspace named for its folder with the folder\'s own name, accents and all', () => {
+    mkdirSync(join(tempDir, 'Příjem'));
+
+    expect(ubml(['add', 'workspace'], join(tempDir, 'Příjem')).status).toBe(0);
+
+    expect(readFileSync(join(tempDir, 'Příjem', 'prijem.workspace.ubml.yaml'), 'utf8')).toMatch(/^name: "?Příjem"?$/m);
+  });
+
   it('points an empty folder outside any workspace at ubml init, which makes the workspace', () => {
     expect(runUbml('add').stdout).toContain('Run: ubml init .');
   });
