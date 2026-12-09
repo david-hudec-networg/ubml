@@ -89,11 +89,11 @@ properties:
               question: "How can we reduce to 2 days?"
               hypothesis: "Streamline approvals and automate"
             root:
-              id: H001
-              text: "We can achieve 2-day processing"
-              children:
-                - id: H002
-                  text: "Approvals can be streamlined"
+              HY00001:
+                text: "We can achieve 2-day processing"
+                children:
+                  HY00002:
+                    text: "Approvals can be streamlined"
     type: object
     additionalProperties: false
     patternProperties:

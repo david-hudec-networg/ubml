@@ -131,7 +131,7 @@ properties:
             name: "Enterprise License"
             category: software
             lifecycle: maturity
-            price: 50000
+            price: { amount: 50000, currency: "EUR" }
     type: object
     additionalProperties: false
     patternProperties:

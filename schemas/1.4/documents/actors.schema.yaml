@@ -95,12 +95,10 @@ properties:
           AC00001:
             name: "Sales Representative"
             type: role
+            kind: human
             skills:
               - skill: SK00001
-                level: expert
-            availability:
-              hoursPerDay: 8
-              daysPerWeek: 5
+                level: 5
     type: object
     additionalProperties: false
     patternProperties:
@@ -117,7 +115,6 @@ properties:
         skills:
           SK00001:
             name: "Customer Communication"
-            category: soft-skill
             description: "Ability to communicate effectively with customers"
     type: object
     additionalProperties: false
@@ -135,9 +132,9 @@ properties:
         resourcePools:
           RP00001:
             name: "Order Processing Team"
-            members: [AC00001, AC00002, AC00003]
-            capacity: 24
-            capacityUnit: hours-per-day
+            actor: AC00001
+            capacity: 3
+            hoursPerDay: 8
     type: object
     additionalProperties: false
     patternProperties:
@@ -156,7 +153,6 @@ properties:
             name: "Forklift"
             type: vehicle
             capacity: 2000
-            capacityUnit: kg
     type: object
     additionalProperties: false
     patternProperties:

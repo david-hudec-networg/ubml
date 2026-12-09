@@ -380,16 +380,14 @@ $defs:
               question: "How to reduce to 2 days?"
               hypothesis: "Streamline approvals and automate data entry"
             root:
-              id: H001
-              text: "We can achieve 2-day processing"
-              operator: and
-              children:
-                - id: H002
-                  text: "Approval delays can be reduced by 2 days"
-                  children: [...]
-                - id: H003
-                  text: "Automation can save 0.5 days"
-                  children: [...]
+              HY00001:
+                text: "We can achieve 2-day processing"
+                operator: and
+                children:
+                  HY00002:
+                    text: "Approval delays can be reduced by 2 days"
+                  HY00003:
+                    text: "Automation can save 0.5 days"
     type: object
     additionalProperties: false
     required: [name, root]

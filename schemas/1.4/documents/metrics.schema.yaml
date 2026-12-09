@@ -122,11 +122,11 @@ properties:
             discountRate: 0.08
             costs:
               - name: "Software License"
-                amount: 50000
+                amount: { amount: 50000, currency: "EUR" }
                 timing: one-time
             benefits:
               - name: "Labor Savings"
-                amount: 40000
+                amount: { amount: 40000, currency: "EUR" }
                 timing: recurring
                 frequency: annually
     type: object

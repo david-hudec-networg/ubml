@@ -88,7 +88,7 @@ properties:
           IN00002:
             text: "Warehouse staff spend 2 hours daily on manual data entry"
             kind: pain
-            source: SO00001
+            source: SR00001
             confidence: 0.85
     type: object
     additionalProperties: false

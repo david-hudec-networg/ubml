@@ -12,6 +12,7 @@ See `/plan/README.md` for the roadmap and `/plan/00-design-decisions.md` for ope
 
 ### Fixed
 
+- **Ten examples in the schemas' descriptions, which an editor shows on hover, failed validation:** an actor without `kind` and with a skill level written as a word, a resource pool without its `actor`, properties that actors, skills, pools and equipment do not have, hypothesis tree nodes listed with `id` fields where they are keyed by `HY` ids, an insight's source with an `SO` id, and money written as a bare number in ROI analyses and a product's price. Each now validates, and a test checks every section's example and each example in a type's description written as a section or as an element keyed by id.
 - **The schemas' examples wrote 94 ids with three digits, such as `DC001` and `ST015`, which the id patterns reject,** and `ubml schema <type> --properties` printed some of them as they were. They now have five, such as `DC00001`.
 - **The property comments `ubml add hypotheses` and `ubml add metrics` write pointed at `ubml syntax hypothesis` and `ubml syntax roiAnalysis`, which answer "Unknown element type".** They now point at `ubml syntax hypothesisTree` and `ubml syntax roi`, and a test checks the element every such comment names.
 - **`getNextAvailableIds`, which hands out several ids at once, jumped to `01000` whenever a type's ids were lower,** while `getNextAvailableId` and `ubml nextid` go on from the highest: after `AC00011` it gave `AC01000` and `AC01010`. It now starts where a single next id would, with `AC00020`.
