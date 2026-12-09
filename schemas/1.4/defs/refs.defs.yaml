@@ -395,7 +395,7 @@ $defs:
 
   LocationRef:
     description: |
-      Reference to a location (LC### pattern).
+      Reference to a location (LO### pattern).
       
       Locations answer WHERE work happens or equipment is stationed:
       - Sites: construction sites, customer premises
@@ -409,14 +409,14 @@ $defs:
       3. Equipment is stationed at locations
       4. Some steps are location-specific (on-site vs remote)
       
-      Examples: LC001, LC010, LC100
+      Examples: LO00001, LO00010, LO00100
     type: string
-    pattern: "^LC\\d{5,}$"
+    pattern: "^LO\\d{5,}$"
     x-ubml:
-      prefix: "LC"
+      prefix: "LO"
       humanName: "Location ID"
       shortDescription: "Locations"
-      errorHint: "LC + 5+ digits (e.g., LC00001, LC00010)"
+      errorHint: "LO + 5+ digits (e.g., LO00001, LO00010)"
       category: information-model
       categoryDisplayName: "Information Model"
 
