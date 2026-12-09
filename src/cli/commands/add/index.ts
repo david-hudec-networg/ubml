@@ -51,19 +51,53 @@ function findExistingUbmlFiles(dir: string): { path: string; type: DocumentType 
 }
 
 /**
+ * The nearest folder at or above dir that holds a workspace file: the workspace
+ * dir belongs to.
+ */
+function owningWorkspace(dir: string): string | undefined {
+  for (let at = dir; ; at = dirname(at)) {
+    if (findWorkspaceFile(at)) return at;
+    if (dirname(at) === at) return undefined;
+  }
+}
+
+/**
+ * The UBML files of the workspace dir belongs to, in its folder and every folder
+ * below but those holding a workspace of their own; outside a workspace, dir's.
+ */
+function workspaceFiles(dir: string): { path: string; type: DocumentType }[] {
+  const top = owningWorkspace(dir);
+  if (!top) return findExistingUbmlFiles(dir);
+  const files: { path: string; type: DocumentType }[] = [];
+  const visit = (at: string): void => {
+    files.push(...findExistingUbmlFiles(at));
+    try {
+      for (const entry of readdirSync(at, { withFileTypes: true })) {
+        const sub = join(at, entry.name);
+        if (entry.isDirectory() && !entry.name.startsWith('.') && !findWorkspaceFile(sub)) visit(sub);
+      }
+    } catch {
+      // A folder that cannot be read holds nothing to list.
+    }
+  };
+  visit(top);
+  return files;
+}
+
+/**
  * Get existing document types in the workspace.
  */
 function getExistingTypes(dir: string): DocumentType[] {
-  const files = findExistingUbmlFiles(dir);
-  return [...new Set(files.map((f) => f.type))];
+  return [...new Set(workspaceFiles(dir).map((f) => f.type))];
 }
 
 /**
  * Show what can be added and suggest next steps.
  */
 function showWhatCanBeAdded(dir: string): void {
-  const existingTypes = getExistingTypes(dir);
-  const existingFiles = findExistingUbmlFiles(dir);
+  const existingFiles = workspaceFiles(dir);
+  const existingTypes = [...new Set(existingFiles.map((f) => f.type))];
+  const top = owningWorkspace(dir) ?? dir;
 
   console.log();
   console.log(chalk.bold.cyan('UBML Document Types'));
@@ -73,7 +107,7 @@ function showWhatCanBeAdded(dir: string): void {
   if (existingFiles.length > 0) {
     console.log(chalk.bold('Existing files:'));
     for (const file of existingFiles) {
-      console.log(INDENT + success('✓') + ' ' + basename(file.path) + dim(` (${file.type})`));
+      console.log(INDENT + success('✓') + ' ' + relative(top, file.path).split(sep).join('/') + dim(` (${file.type})`));
     }
     console.log();
   }
@@ -155,7 +189,7 @@ function addDocument(
   const dir = resolve(options.dir);
   
   // Warn if not in a workspace
-  if (!findWorkspaceFile(dir)) {
+  if (!owningWorkspace(dir)) {
     console.log(chalk.yellow('Note: No workspace found. Run "ubml init ." first.'));
   }
   

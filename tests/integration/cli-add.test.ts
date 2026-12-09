@@ -296,6 +296,34 @@ describe('CLI Add Command', () => {
       expect(stderr).toContain('ubml add actors <domain>');
     });
 
+    it('takes a --dir folder below the workspace for part of it, and suggests what the workspace lacks', () => {
+      const { stdout } = runUbml('add actors sales --dir ./sales');
+
+      expect(stdout).not.toContain('No workspace found');
+      expect(stdout).not.toMatch(/Run: ubml (add workspace|init|add sources|add actors)\b/);
+      expect(stdout).toContain('Run: ubml add entities');
+    });
+
+    it('lists the files of the whole workspace for a folder below it', () => {
+      runUbml('add actors sales --dir ./sales');
+
+      const { stdout } = runUbml('add --dir ./sales');
+
+      expect(stdout).toContain('process.ubml.yaml (process)');
+      expect(stdout).toContain('sales/sales.actors.ubml.yaml (actors)');
+    });
+
+    it('leaves the files of a workspace nested inside this one out of its listing', () => {
+      mkdirSync(join(tempDir, 'inner'));
+      writeFileSync(join(tempDir, 'inner', 'inner.workspace.ubml.yaml'), `ubml: "${SCHEMA_VERSION}"\nname: Inner\n`);
+      writeFileSync(join(tempDir, 'inner', 'billing.actors.ubml.yaml'), `ubml: "${SCHEMA_VERSION}"\nactors: {}\n`);
+
+      const { stdout } = runUbml('add');
+
+      expect(stdout).toContain('process.ubml.yaml (process)');
+      expect(stdout).not.toContain('billing.actors.ubml.yaml');
+    });
+
     it('adds another one that is given a name', () => {
       expect(runUbml('add process order-fulfillment').exitCode).toBe(0);
       expect(existsSync(join(tempDir, 'order-fulfillment.process.ubml.yaml'))).toBe(true);
