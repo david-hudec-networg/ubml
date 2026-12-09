@@ -12,6 +12,7 @@ See `/plan/README.md` for the roadmap and `/plan/00-design-decisions.md` for ope
 
 ### Fixed
 
+- **`ubml add process "customer's order"` titled the process `Customer'S Order`.** A letter after an apostrophe within a word is no longer capitalised: `Customer's Order`.
 - **`ubml add` outside a workspace said to run `ubml init .` first, which stops in a folder that holds UBML files, as the folder then did.** The note now says only that no workspace was found; the next step names the command that makes one.
 - **A workspace file named for its folder could get a name `ubml validate` never reads.** `ubml add workspace` in a folder named `.hidden` wrote `.hidden.workspace.ubml.yaml`, a dot file validation passes over, and `ubml init .` wrote `.workspace.ubml.yaml` where the folder's name holds no Latin letter or digit, such as at a drive root. Both now kebab-case the folder's name, and name the file `my-workspace.workspace.ubml.yaml` when that leaves nothing. `ubml add workspace` titles the workspace with the folder's own name, less any leading dot.
 - **A name with a double quote, a backslash or a line break, such as `ubml add process 'Say "hi"'`, made `ubml add` write a file that does not parse.** The name is now written with its quotes and backslashes escaped, and a line break in it becomes a space in the file's header comment.

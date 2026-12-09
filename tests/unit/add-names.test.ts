@@ -12,6 +12,11 @@ describe('formatDisplayName', () => {
     expect(formatDisplayName('příjem-objednávky')).toBe('Příjem Objednávky');
     expect(formatDisplayName('příjem objednávky'.normalize('NFD')).normalize('NFC')).toBe('Příjem Objednávky');
   });
+
+  it('keeps a letter after an apostrophe in a word lower case', () => {
+    expect(formatDisplayName("customer's order")).toBe("Customer's Order");
+    expect(formatDisplayName('customer’s order')).toBe('Customer’s Order');
+  });
 });
 
 describe('createCommentedTemplate', () => {

@@ -25,7 +25,7 @@ export interface SectionItem {
 export function formatDisplayName(name: string): string {
   return name
     .replace(/-/g, ' ')
-    .replace(/(?<![\p{L}\p{M}\p{N}_])\p{L}/gu, (c) => c.toUpperCase());
+    .replace(/(?<![\p{L}\p{M}\p{N}_])(?<![\p{L}\p{M}\p{N}]['’])\p{L}/gu, (c) => c.toUpperCase());
 }
 
 /**
