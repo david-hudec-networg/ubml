@@ -113,7 +113,7 @@ export interface ParseResult<T = unknown> {
  * ```typescript
  * import { parse } from 'ubml';
  * 
- * const result = parse(yamlContent, 'my-process.process.ubml.yaml');
+ * const result = parse(yamlContent, 'process.ubml.yaml');
  * if (result.ok) {
  *   console.log(result.document.content);
  * } else {

@@ -28,9 +28,9 @@ description: |
   
   FILE NAMING: *.mining.ubml.yaml
   Examples:
-    - sap-order-mining.mining.ubml.yaml
-    - crm-ticket-mining.mining.ubml.yaml
-    - erp-integration.mining.ubml.yaml
+    - mining.ubml.yaml
+    - billing.mining.ubml.yaml
+    - customer-service.mining.ubml.yaml
 
 # CLI metadata - structured data for tooling
 x-ubml-cli:
@@ -46,7 +46,7 @@ x-ubml-cli:
     - "Map columns to event log fields"
     - "Map activities to UBML steps"
     - "Map resources to UBML actors"
-  exampleFilename: "event-log.mining.ubml.yaml"
+  exampleFilename: "mining.ubml.yaml"
 
 type: object
 additionalProperties: false

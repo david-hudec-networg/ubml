@@ -42,9 +42,9 @@ description: |
 
   FILE NAMING: *.links.ubml.yaml
   Examples:
+    - links.ubml.yaml
     - order-approval.links.ubml.yaml
     - pick-and-ship.links.ubml.yaml
-    - customer-returns.links.ubml.yaml
 
 # CLI metadata - structured data for tooling
 x-ubml-cli:
@@ -60,7 +60,7 @@ x-ubml-cli:
     - "Define links with a source and a target step of that process"
     - "Add conditions or scheduling as needed"
     - "Document data bindings if applicable"
-  exampleFilename: "order-approval.links.ubml.yaml"
+  exampleFilename: "links.ubml.yaml"
 
 type: object
 additionalProperties: false

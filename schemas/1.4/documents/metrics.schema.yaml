@@ -34,9 +34,9 @@ description: |
   
   FILE NAMING: *.metrics.ubml.yaml
   Examples:
-    - process-kpis.metrics.ubml.yaml
-    - automation-roi.metrics.ubml.yaml
-    - performance-targets.metrics.ubml.yaml
+    - metrics.ubml.yaml
+    - billing.metrics.ubml.yaml
+    - customer-service.metrics.ubml.yaml
 
 # CLI metadata - structured data for tooling
 x-ubml-cli:
@@ -54,7 +54,7 @@ x-ubml-cli:
     - "Set baseline and target values"
     - "Define thresholds for performance levels"
     - "Add ROI analysis for improvement initiatives"
-  exampleFilename: "process-kpis.metrics.ubml.yaml"
+  exampleFilename: "metrics.ubml.yaml"
 
 type: object
 additionalProperties: false

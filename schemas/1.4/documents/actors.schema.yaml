@@ -35,9 +35,9 @@ description: |
   
   FILE NAMING: *.actors.ubml.yaml
   Examples:
-    - sales-team.actors.ubml.yaml
-    - operations-department.actors.ubml.yaml
-    - external-parties.actors.ubml.yaml
+    - actors.ubml.yaml
+    - billing.actors.ubml.yaml
+    - customer-service.actors.ubml.yaml
 
 # CLI metadata - structured data for tooling
 x-ubml-cli:
@@ -54,7 +54,7 @@ x-ubml-cli:
     - "Define availability and capacity"
     - "Optionally add personas and pain points"
   exampleFilename: "actors.ubml.yaml"
-  exampleFilenameAlternative: "organization.actors.ubml.yaml"
+  exampleFilenameAlternative: "billing.actors.ubml.yaml"
   templateDefaults:
     actors:
       type: "role"

@@ -7,7 +7,7 @@
  * Usage:
  *   npx @ubml/cli validate <path>
  *   npx ubml validate ./my-workspace
- *   npx ubml validate document.ubml.yaml
+ *   npx ubml validate process.ubml.yaml
  */
 
 import { run } from './cli/index';

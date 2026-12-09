@@ -33,10 +33,7 @@ description: |
   in it. `ubml validate` warns about a second strategy file.
   
   FILE NAMING: *.strategy.ubml.yaml
-  Examples:
-    - enterprise-capabilities.strategy.ubml.yaml
-    - product-portfolio.strategy.ubml.yaml
-    - value-streams.strategy.ubml.yaml
+  Example: strategy.ubml.yaml
 
 # CLI metadata - structured data for tooling
 x-ubml-cli:
@@ -56,7 +53,7 @@ x-ubml-cli:
     - "Map capabilities required"
     - "Connect to products and services"
     - "Link processes to capabilities"
-  exampleFilename: "enterprise.strategy.ubml.yaml"
+  exampleFilename: "strategy.ubml.yaml"
 
 type: object
 additionalProperties: false

@@ -28,7 +28,7 @@
  * 
  * const result = await parseFile('./process.ubml.yaml');
  * const workspace = await validateWorkspace('./my-workspace');
- * await serializeToFile(content, './output.ubml.yaml');
+ * await serializeToFile(content, './process.ubml.yaml');
  * ```
  */
 

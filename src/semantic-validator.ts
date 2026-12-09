@@ -252,8 +252,8 @@ function findInsight(
  * import { parse } from 'ubml';
  * import { validateDocuments } from 'ubml';
  * 
- * const doc1 = parse(yaml1, 'actors.actors.ubml.yaml');
- * const doc2 = parse(yaml2, 'process.process.ubml.yaml');
+ * const doc1 = parse(yaml1, 'actors.ubml.yaml');
+ * const doc2 = parse(yaml2, 'process.ubml.yaml');
  * 
  * const result = validateDocuments([doc1.document!, doc2.document!]);
  * if (!result.valid) {

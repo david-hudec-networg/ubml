@@ -15,7 +15,7 @@ import {
   validateDocuments,
   validateWorkspaceStructure,
 } from '../../src/semantic-validator.js';
-import type { DocumentType } from '../../src/metadata.js';
+import { DOCUMENT_TYPES, type DocumentType } from '../../src/metadata.js';
 
 const described = (type: string) =>
   ((documentSchemas as unknown as Record<string, { description: string }>)[type].description as string).replace(/\s+/g, ' ');
@@ -74,6 +74,12 @@ describe('what the descriptions say about how many files', () => {
   it.each(['sources', 'insights'])('%s stay in one file and carry topic tags instead of a filename prefix', (type) => {
     expect(described(type)).toContain('held in one file however large it grows');
     expect(described(type)).toContain('topic tags instead of a filename prefix');
+  });
+
+  it.each(DOCUMENT_TYPES.filter((type) => type !== 'workspace'))('%s gives the file named for its type as its example, as `ubml init` names the files it writes', (type) => {
+    const cli = (documentSchemas as unknown as Record<string, { 'x-ubml-cli': { exampleFilename: string } }>)[type]['x-ubml-cli'];
+
+    expect(cli.exampleFilename).toBe(`${type}.ubml.yaml`);
   });
 });
 

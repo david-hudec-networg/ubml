@@ -35,9 +35,9 @@ description: |
   
   FILE NAMING: *.entities.ubml.yaml
   Examples:
-    - order-model.entities.ubml.yaml
-    - customer-data.entities.ubml.yaml
-    - master-data.entities.ubml.yaml
+    - entities.ubml.yaml
+    - billing.entities.ubml.yaml
+    - customer-service.entities.ubml.yaml
 
 # CLI metadata - structured data for tooling
 x-ubml-cli:
@@ -54,7 +54,7 @@ x-ubml-cli:
     - "Add documents that flow through processes"
     - "Optionally add locations for physical context"
   exampleFilename: "entities.ubml.yaml"
-  exampleFilenameAlternative: "data-model.entities.ubml.yaml"
+  exampleFilenameAlternative: "billing.entities.ubml.yaml"
 type: object
 additionalProperties: false
 required: [ubml]

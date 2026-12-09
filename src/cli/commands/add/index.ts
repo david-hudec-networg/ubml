@@ -260,7 +260,7 @@ Examples:
   ubml add process customer-onboarding
 
   ${chalk.dim('# Add actors to a subdirectory')}
-  ubml add actors sales-team --dir ./sales
+  ubml add actors sales --dir ./sales
 
 Document Types:
 ${DOCUMENT_TYPES.map(type => {

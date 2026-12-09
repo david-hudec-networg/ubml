@@ -30,9 +30,9 @@ description: |
   
   FILE NAMING: *.process.ubml.yaml
   Examples:
+    - process.ubml.yaml
     - order-fulfillment.process.ubml.yaml
     - customer-onboarding.process.ubml.yaml
-    - invoice-processing.process.ubml.yaml
 
 # CLI metadata - structured data for tooling
 x-ubml-cli:

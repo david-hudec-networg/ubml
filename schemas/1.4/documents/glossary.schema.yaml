@@ -41,10 +41,7 @@ description: |
   - Context: Where/how it's used
   
   FILE NAMING: *.glossary.ubml.yaml
-  Examples (a workspace holds one glossary, so these are alternative names):
-    - business-terms.glossary.ubml.yaml
-    - technical-glossary.glossary.ubml.yaml
-    - domain-vocabulary.glossary.ubml.yaml
+  Example: glossary.ubml.yaml
 
 # CLI metadata - structured data for tooling
 x-ubml-cli:
@@ -61,7 +58,7 @@ x-ubml-cli:
     - "Write clear, concise definitions"
     - "Add aliases for common variations"
     - "Categorize for easier navigation"
-  exampleFilename: "business-terms.glossary.ubml.yaml"
+  exampleFilename: "glossary.ubml.yaml"
 
 type: object
 additionalProperties: false

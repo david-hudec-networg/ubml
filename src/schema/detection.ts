@@ -21,14 +21,14 @@ import {
  * Detect document type from filename pattern.
  *
  * Supports two patterns:
- * 1. Full pattern: prefix.type.ubml.yaml (e.g., organization.actors.ubml.yaml)
+ * 1. Full pattern: prefix.type.ubml.yaml (e.g., billing.actors.ubml.yaml)
  * 2. Simple pattern: type.ubml.yaml (e.g., actors.ubml.yaml)
  *
  * @example
- * detectDocumentType('foo.process.ubml.yaml') // → 'process'
- * detectDocumentType('process.ubml.yaml')     // → 'process'
- * detectDocumentType('actors.ubml.yaml')      // → 'actors'
- * detectDocumentType('generic.ubml.yaml')     // → undefined
+ * detectDocumentType('order-fulfillment.process.ubml.yaml') // → 'process'
+ * detectDocumentType('process.ubml.yaml')                   // → 'process'
+ * detectDocumentType('actors.ubml.yaml')                    // → 'actors'
+ * detectDocumentType('generic.ubml.yaml')                   // → undefined
  */
 export function detectDocumentType(filename: string): DocumentType | undefined {
   const lower = filename.toLowerCase();

@@ -29,9 +29,9 @@ description: |
   
   FILE NAMING: *.hypotheses.ubml.yaml
   Examples:
-    - process-improvement.hypotheses.ubml.yaml
-    - market-entry.hypotheses.ubml.yaml
-    - cost-reduction.hypotheses.ubml.yaml
+    - hypotheses.ubml.yaml
+    - billing.hypotheses.ubml.yaml
+    - customer-service.hypotheses.ubml.yaml
 
 # CLI metadata - structured data for tooling
 x-ubml-cli:
@@ -47,7 +47,7 @@ x-ubml-cli:
     - "Create the root hypothesis"
     - "Decompose into sub-hypotheses"
     - "Track validation status as you gather evidence"
-  exampleFilename: "solution.hypotheses.ubml.yaml"
+  exampleFilename: "hypotheses.ubml.yaml"
 
 type: object
 additionalProperties: false

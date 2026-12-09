@@ -144,7 +144,7 @@ describe('the links document says a link joins two steps of one process', () => 
     expect(links()).not.toMatch(/across (different )?process|cross-process/i);
   });
 
-  it('says one process in the short description and the example file name, which `ubml schema` and `ubml add` print', () => {
+  it('says one process in the short description, and no cross-process example file name, which `ubml schema` and `ubml add` print', () => {
     const cli = (documentSchemas as unknown as Record<string, { 'x-ubml-cli': { shortDescription: string; exampleFilename: string } }>)
       .links['x-ubml-cli'];
 

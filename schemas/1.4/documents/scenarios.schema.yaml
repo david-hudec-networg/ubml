@@ -29,9 +29,9 @@ description: |
   
   FILE NAMING: *.scenarios.ubml.yaml
   Examples:
-    - baseline-2024.scenarios.ubml.yaml
-    - growth-scenarios.scenarios.ubml.yaml
-    - peak-season.scenarios.ubml.yaml
+    - scenarios.ubml.yaml
+    - billing.scenarios.ubml.yaml
+    - customer-service.scenarios.ubml.yaml
 
 # CLI metadata - structured data for tooling
 x-ubml-cli:
@@ -47,7 +47,7 @@ x-ubml-cli:
     - "Add work arrival patterns"
     - "Define work mix distribution"
     - "Create alternative scenarios for comparison"
-  exampleFilename: "baseline.scenarios.ubml.yaml"
+  exampleFilename: "scenarios.ubml.yaml"
 
 type: object
 additionalProperties: false

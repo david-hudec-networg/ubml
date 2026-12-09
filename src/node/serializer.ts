@@ -33,7 +33,7 @@ export interface SerializeToFileOptions extends SerializeOptions {
  * await serializeToFile({
  *   ubml: '1.0',
  *   processes: { PR00001: { name: 'My Process' } }
- * }, './output.process.ubml.yaml');
+ * }, './process.ubml.yaml');
  * ```
  */
 export async function serializeToFile(
