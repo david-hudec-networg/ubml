@@ -480,6 +480,21 @@ describe('CLI Add Command', () => {
       expect(nextId('PR')).toBe('PR00510');
     });
 
+    it.skipIf(process.getuid?.() === 0)('says so, and fails, when it could not write the id cache', () => {
+      runUbml('syncids');
+      const cache = join(tempDir, '.ubml', 'id-cache.json');
+      writeFileSync(join(tempDir, 'billing.process.ubml.yaml'), `ubml: "${SCHEMA_VERSION}"\nprocesses:\n  PR00500:\n    name: Billing\n`);
+      chmodSync(cache, 0o444);
+      try {
+        const result = ubml(['syncids'], tempDir);
+
+        expect(result.status).toBe(1);
+        expect(result.output).toContain('Could not write .ubml/id-cache.json, so the id cache is as it was.');
+      } finally {
+        chmodSync(cache, 0o644);
+      }
+    });
+
     it('makes a workspace in a folder of this one only with --force', () => {
       mkdirSync(join(tempDir, 'nested'));
 

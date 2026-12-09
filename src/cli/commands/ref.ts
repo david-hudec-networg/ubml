@@ -8,6 +8,7 @@
 
 import { Command } from 'commander';
 import chalk from 'chalk';
+import { relative, sep } from 'path';
 import {
   getAllElementTypes,
   getElementTypeInfo,
@@ -20,7 +21,7 @@ import {
   parseIdNumber,
   type IdPrefix,
 } from '../../metadata.js';
-import { scanWorkspaceIds, getNextAvailableId, readIdStats, syncIdStats, skippedNote } from '../../node/id-scanner';
+import { scanWorkspaceIds, getNextAvailableId, readIdStats, syncIdStats, skippedNote, syncedFrom, getIdCachePath } from '../../node/id-scanner';
 import { header, subheader, dim, highlight, code } from '../formatters/text';
 
 // =============================================================================
@@ -309,6 +310,11 @@ function doSyncIds(options: { dir: string }): void {
     return;
   }
   
+  if (!syncedFrom(dir, scan)) {
+    console.error(chalk.red(`Error: Could not write ${relative(process.cwd(), getIdCachePath(dir)).split(sep).join('/')}, so the id cache is as it was.`));
+    process.exit(1);
+  }
+
   console.log('Updated idStats in workspace document:');
   console.log();
   
