@@ -9,8 +9,8 @@
 import { Command } from 'commander';
 import chalk from 'chalk';
 import { existsSync, writeFileSync, readdirSync, mkdirSync } from 'fs';
-import { join, resolve, basename } from 'path';
-import { findWorkspaceFile } from '../../../node/id-scanner';
+import { join, resolve, basename, dirname, relative, sep } from 'path';
+import { findWorkspaceFile, getIdCachePath, nextIdNumber, readIdStats, scanWorkspaceIds, syncedFrom, syncIdStats } from '../../../node/id-scanner';
 import {
   getDocumentTypeInfo,
   getSuggestedNextStep,
@@ -19,6 +19,8 @@ import {
   DOCUMENT_TYPES, 
   type DocumentType,
   detectDocumentType,
+  parseIdNumber,
+  type IdPrefix,
 } from '../../../metadata.js';
 import { INDENT, success, highlight, code, dim } from '../../formatters/text';
 import { toKebabCase } from '../../../utils/index.js';
@@ -117,6 +119,29 @@ function showWhatCanBeAdded(dir: string): void {
 }
 
 /**
+ * The outermost folder at or above dir that holds a workspace file, since
+ * `ubml validate` run there checks every file below it, nested workspaces too.
+ */
+function workspaceRoot(dir: string): string | undefined {
+  let root: string | undefined;
+  for (let at = dir; ; at = dirname(at)) {
+    if (findWorkspaceFile(at)) root = at;
+    if (dirname(at) === at) return root;
+  }
+}
+
+/**
+ * Where a new document's sample ids of each type start: where ubml nextid would,
+ * after the highest id of that type under root, read from the files rather than
+ * the id cache. The file being overwritten does not count, so --force keeps its ids.
+ */
+function sampleIdStarts(root: string, overwritten: string): (prefix: IdPrefix) => number {
+  const { idsByPrefix } = scanWorkspaceIds(root, overwritten);
+  return (prefix) =>
+    nextIdNumber([...(idsByPrefix.get(prefix) ?? [])].reduce((max, id) => Math.max(max, parseIdNumber(id) ?? 0), 0));
+}
+
+/**
  * Add a new UBML document file.
  */
 function addDocument(
@@ -186,11 +211,24 @@ function addDocument(
   }
 
   // Create template - prefer commented template for better analyst guidance
-  const content = createCommentedTemplate(type, (named && name) || baseName || type);
+  const root = workspaceRoot(dir) ?? dir;
+  const content = createCommentedTemplate(type, (named && name) || baseName || type, sampleIdStarts(root, filepath));
 
   // Write file
   mkdirSync(dir, { recursive: true });
   writeFileSync(filepath, content);
+  // An id cache left by `ubml syncids`, here or in a folder above, would otherwise hand out the ids just written.
+  for (let at = dir; ; at = dirname(at)) {
+    if (readIdStats(at)) {
+      const scan = scanWorkspaceIds(at);
+      syncIdStats(at, scan);
+      if (!syncedFrom(at, scan)) {
+        const cache = relative(process.cwd(), getIdCachePath(at)).split(sep).join('/');
+        console.error(chalk.yellow(`Could not write ${cache}, so ubml nextid may hand out an id this file holds; run ubml syncids once it can be written.`));
+      }
+    }
+    if (at === root || dirname(at) === at) break;
+  }
 
   console.log();
   console.log(success('✓') + ' Created ' + highlight(filename));

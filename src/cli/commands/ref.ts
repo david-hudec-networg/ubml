@@ -84,7 +84,7 @@ function showIdPatterns(): void {
   console.log();
   console.log(dim(`ID Ranges:`));
   console.log(dim(`  • 'ubml init' templates start at: ${formatId('XX' as IdPrefix, ID_CONFIG.initOffset).replace('XX', '<PREFIX>')}`));
-  console.log(dim(`  • 'ubml add' templates start at:  ${formatId('XX' as IdPrefix, ID_CONFIG.addOffset).replace('XX', '<PREFIX>')}`));
+  console.log(dim(`  • 'ubml add' templates start where 'ubml nextid' does: the next ten past the highest id of a type, or ${formatId('XX' as IdPrefix, ID_CONFIG.addOffset).replace('XX', '<PREFIX>')} for a type with none`));
   console.log();
   console.log(dim('Best Practice: Use gaps of 10 for easy insertion'));
   console.log(dim('  ✓ AC00010, AC00020, AC00030'));

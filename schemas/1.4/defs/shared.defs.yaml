@@ -22,12 +22,12 @@ x-ubml-id-config:
   digitLength: 5          # Zero-padded digit length (5 = 00001-99999)
   pattern: "^[A-Z]+\\d{5,}$"  # Pattern for validation
   initOffset: 1           # Starting number for 'ubml init' templates (00001)
-  addOffset: 1000         # Starting number for 'ubml add' templates (01000)
+  addOffset: 1000         # Where 'ubml add' and 'ubml nextid' start a type with no ids yet (01000)
   description: |
     IDs are formatted as PREFIX + zero-padded digits.
     - Init templates start at 00001 (e.g., AC00001, PR00001)
-    - Add templates start at 01000 (e.g., AC0001000, PR0001000)
-    - This allows ~1000 manually added items before collision
+    - Add templates start where 'ubml nextid' does: the next ten past the
+      highest id of the type in the workspace, or 01000 for a type with none
 
 # ==========================================================================
 # CATEGORY CONFIGURATION

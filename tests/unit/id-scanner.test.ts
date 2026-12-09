@@ -15,6 +15,7 @@ import {
   checkIdConflict,
   readIdStats,
   writeIdStats,
+  syncedFrom,
   syncIdStats,
   type IdStats,
 } from '../../src/node/id-scanner.js';
@@ -441,6 +442,23 @@ describe('ID Scanner', () => {
       
       const cache = readCacheFile();
       expect(cache?.AC).toBe(1050);
+    });
+  });
+
+  describe('syncedFrom', () => {
+    it('tells whether the cache holds what a sync from a scan writes', () => {
+      createWorkspaceFile();
+      createCacheFile({ AC: 5 });
+      createFileWithIds('actors.ubml.yaml', {
+        actors: {
+          AC00011: { name: 'Actor 11' },
+        },
+      });
+      const scan = scanWorkspaceIds(tempDir);
+
+      expect(syncedFrom(tempDir, scan)).toBe(false);
+      syncIdStats(tempDir, scan);
+      expect(syncedFrom(tempDir, scan)).toBe(true);
     });
   });
 

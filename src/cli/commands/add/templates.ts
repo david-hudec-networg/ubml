@@ -9,6 +9,7 @@
 import { serialize } from '../../../index';
 import { 
   type DocumentType, 
+  type IdPrefix,
   SCHEMA_VERSION,
 } from '../../../metadata.js';
 import {
@@ -55,7 +56,8 @@ export function formatValue(value: unknown): string {
 export function generateSectionYaml(
   docType: DocumentType,
   section: typeof TEMPLATE_DATA[DocumentType]['sections'][number],
-  name: string
+  name: string,
+  startAt: (prefix: IdPrefix) => number
 ): string[] {
   const lines: string[] = [];
   
@@ -64,7 +66,7 @@ export function generateSectionYaml(
   lines.push(getSectionComment(docType, section.name));
   
   // Generate sample items based on section type
-  const items = generateSectionItems(docType, section, name);
+  const items = generateSectionItems(docType, section, name, startAt);
   
   // A sequence section is a YAML list; an ID-keyed section is a map.
   const isArray = section.isArray ?? false;
@@ -116,7 +118,7 @@ export function generateSectionYaml(
  * Create a YAML template with helpful inline comments.
  * Uses schema-derived metadata for property info and comments.
  */
-export function createCommentedTemplate(type: DocumentType, name: string): string {
+export function createCommentedTemplate(type: DocumentType, name: string, startAt: (prefix: IdPrefix) => number): string {
   const templateInfo = TEMPLATE_DATA[type];
   if (!templateInfo || templateInfo.sections.length === 0) {
     // Fallback to minimal document from schema
@@ -134,7 +136,7 @@ export function createCommentedTemplate(type: DocumentType, name: string): strin
 
   // Generate each section
   for (const section of templateInfo.sections) {
-    lines.push(...generateSectionYaml(type, section, name));
+    lines.push(...generateSectionYaml(type, section, name, startAt));
     lines.push('');
   }
 

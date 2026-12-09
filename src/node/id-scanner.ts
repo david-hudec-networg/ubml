@@ -8,7 +8,7 @@
  */
 
 import { readdirSync, readFileSync, writeFileSync, existsSync, mkdirSync } from 'fs';
-import { join } from 'path';
+import { join, relative } from 'path';
 import { parse as parseYaml } from 'yaml';
 import {
   ID_CONFIG,
@@ -74,7 +74,7 @@ export interface IdStatsCache {
 /**
  * Get the path to the ID cache file for a workspace.
  */
-function getIdCachePath(dir: string): string {
+export function getIdCachePath(dir: string): string {
   return join(dir, '.ubml', 'id-cache.json');
 }
 
@@ -189,9 +189,10 @@ function extractIdsFromContent(content: unknown): Set<string> {
  * Scan a workspace directory for all existing UBML IDs.
  * 
  * @param dir - The workspace directory to scan
+ * @param skip - A file to leave out, such as one about to be overwritten
  * @returns Map of prefix to set of existing IDs
  */
-export function scanWorkspaceIds(dir: string): WorkspaceIdScan {
+export function scanWorkspaceIds(dir: string, skip?: string): WorkspaceIdScan {
   const idsByPrefix = new Map<IdPrefix, Set<string>>();
   let totalCount = 0;
   let filesScanned = 0;
@@ -211,7 +212,7 @@ export function scanWorkspaceIds(dir: string): WorkspaceIdScan {
         
         if (entry.isDirectory() && !entry.name.startsWith('.')) {
           scanDirectory(fullPath);
-        } else if (entry.isFile() && entry.name.endsWith('.ubml.yaml')) {
+        } else if (entry.isFile() && entry.name.endsWith('.ubml.yaml') && (skip === undefined || relative(skip, fullPath) !== '')) {
           try {
             const content = readFileSync(fullPath, 'utf8');
             const parsed = parseYaml(content);
@@ -424,11 +425,10 @@ function highestIds(scan: WorkspaceIdScan): IdStats {
  * Use this to initialize cache or recover from inconsistencies.
  * 
  * @param dir - The workspace directory to scan
+ * @param scan - A scan of dir already made, so that it is not scanned twice
  * @returns The synced stats
  */
-export function syncIdStats(dir: string): IdStats {
-  // Scan all files to find actual IDs
-  const scan = scanWorkspaceIds(dir);
+export function syncIdStats(dir: string, scan: WorkspaceIdScan = scanWorkspaceIds(dir)): IdStats {
   const stats = highestIds(scan);
   
   // Write to cache. The scan is authoritative, so replace rather than merge -
@@ -439,6 +439,16 @@ export function syncIdStats(dir: string): IdStats {
   }
 
   return stats;
+}
+
+/**
+ * Whether the id cache in dir holds what syncIdStats writes from scan: each
+ * prefix the scan counted at its highest id. It does not where the cache could
+ * not be written.
+ */
+export function syncedFrom(dir: string, scan: WorkspaceIdScan): boolean {
+  const cached = readIdStats(dir) ?? {};
+  return Object.entries(highestIds(scan)).every(([prefix, max]) => cached[prefix as IdPrefix] === max);
 }
 
 /**

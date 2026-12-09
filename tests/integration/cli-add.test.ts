@@ -6,7 +6,7 @@
 
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { SCHEMA_VERSION } from '../../src/constants.js';
-import { mkdtempSync, rmSync, existsSync, readdirSync, readFileSync, writeFileSync, mkdirSync } from 'fs';
+import { chmodSync, mkdtempSync, rmSync, existsSync, readdirSync, readFileSync, writeFileSync, mkdirSync } from 'fs';
 import { join } from 'path';
 import { tmpdir } from 'os';
 import { execSync } from 'child_process';
@@ -52,6 +52,8 @@ describe('CLI Add Command', () => {
       };
     }
   }
+
+  const nextId = (prefix: string): string | undefined => runUbml(`nextid ${prefix}`).stdout.match(/Next ID: (\w+)/)?.[1];
 
   /**
    * Helper to create a minimal workspace for testing
@@ -299,6 +301,106 @@ describe('CLI Add Command', () => {
       expect(existsSync(join(tempDir, 'order-fulfillment.process.ubml.yaml'))).toBe(true);
     });
 
+    it.each([
+      ['add process shipping', 'shipping.process.ubml.yaml'],
+      ['add process shipping --dir ./shipping', 'shipping/shipping.process.ubml.yaml'],
+    ])('numbers a second process\'s file after the first, so the workspace still validates (`%s`)', (args, file) => {
+      expect(runUbml('add process billing').exitCode).toBe(0);
+      const next = nextId('PR');
+
+      expect(runUbml(args).exitCode).toBe(0);
+
+      expect(next).toBe('PR00020');
+      expect(readFileSync(join(tempDir, file), 'utf8')).toContain(`  ${next}:\n`);
+      const result = runUbml('validate .');
+      expect(result.stdout + result.stderr).not.toContain('Duplicate');
+      expect(result.exitCode).toBe(0);
+    });
+
+    it('numbers its samples type by type where ubml nextid would, however high the ids of other types run', () => {
+      writeFileSync(join(tempDir, 'glossary.ubml.yaml'), `ubml: "${SCHEMA_VERSION}"\nterms:\n  TM02950:\n    term: Site\n    definition: A place.\n`);
+      const [pr, st] = [nextId('PR'), nextId('ST')];
+
+      expect(runUbml('add process billing').exitCode).toBe(0);
+
+      const written = readFileSync(join(tempDir, 'billing.process.ubml.yaml'), 'utf8');
+      expect(pr).toBe('PR00010');
+      expect(written).toContain(`  ${pr}:\n`);
+      expect(written).toContain(`      ${st}:\n`);
+    });
+
+    it('keeps the ids of a file that --force writes again', () => {
+      runUbml('add process billing');
+      const before = readFileSync(join(tempDir, 'billing.process.ubml.yaml'), 'utf8');
+
+      expect(runUbml('add process billing --force').exitCode).toBe(0);
+
+      expect(readFileSync(join(tempDir, 'billing.process.ubml.yaml'), 'utf8')).toBe(before);
+    });
+
+    it.runIf(process.platform === 'win32')('keeps the ids of a file that --force writes again through its folder in other letter case', () => {
+      runUbml('add process pay --dir sales');
+      const before = readFileSync(join(tempDir, 'sales', 'pay.process.ubml.yaml'), 'utf8');
+
+      expect(runUbml('add process pay --dir SALES --force').exitCode).toBe(0);
+
+      expect(readFileSync(join(tempDir, 'sales', 'pay.process.ubml.yaml'), 'utf8')).toBe(before);
+    });
+
+    it('brings an id cache below the workspace root up to date too', () => {
+      runUbml('init inner --minimal --force');
+      runUbml('add process billing --dir ./inner');
+      runUbml('syncids --dir ./inner');
+
+      expect(runUbml('add process shipping --dir ./inner').exitCode).toBe(0);
+
+      expect(readFileSync(join(tempDir, 'inner', 'shipping.process.ubml.yaml'), 'utf8')).toContain('  PR00020:\n');
+      expect(runUbml('nextid PR --dir ./inner').stdout).toMatch(/Next ID: PR00030/);
+    });
+
+    it('brings an id cache two folders above the one written to up to date too', () => {
+      runUbml('syncids');
+
+      expect(runUbml('add process shipping --dir ./sales/eu').exitCode).toBe(0);
+
+      expect(readFileSync(join(tempDir, 'sales', 'eu', 'shipping.process.ubml.yaml'), 'utf8')).toContain('  PR00010:\n');
+      expect(JSON.parse(readFileSync(join(tempDir, '.ubml', 'id-cache.json'), 'utf8')).maxIds.PR).toBe(10);
+    });
+
+    it.skipIf(process.getuid?.() === 0)('says so when it could not bring an id cache up to date', () => {
+      runUbml('syncids');
+      const cache = join(tempDir, '.ubml', 'id-cache.json');
+      chmodSync(cache, 0o444);
+      try {
+        expect(ubml(['add', 'process', 'shipping'], tempDir).output).toContain('Could not write .ubml/id-cache.json, so ubml nextid may hand out an id this file holds');
+      } finally {
+        chmodSync(cache, 0o644);
+      }
+    });
+
+    it('says in ubml ids where ubml add starts its samples', () => {
+      expect(runUbml('ids').stdout).toContain("'ubml add' templates start where 'ubml nextid' does: the next ten past the highest id of a type");
+    });
+
+    it('numbers from the files rather than a stale id cache, and brings the cache up to date', () => {
+      runUbml('syncids');
+      writeFileSync(join(tempDir, 'billing.process.ubml.yaml'), `ubml: "${SCHEMA_VERSION}"\nprocesses:\n  PR00010:\n    name: Billing\n`);
+
+      expect(runUbml('add process shipping').exitCode).toBe(0);
+
+      expect(readFileSync(join(tempDir, 'shipping.process.ubml.yaml'), 'utf8')).toContain('  PR00020:\n');
+      expect(nextId('PR')).toBe('PR00030');
+    });
+
+    it('numbers a file in a workspace nested inside this one after the ids of both', () => {
+      runUbml('add process billing');
+      runUbml('init inner --minimal --force');
+
+      expect(runUbml('add process shipping --dir ./inner').exitCode).toBe(0);
+
+      expect(readFileSync(join(tempDir, 'inner', 'shipping.process.ubml.yaml'), 'utf8')).toContain('  PR00020:\n');
+    });
+
     it('names the workspace the folder already has rather than offer to overwrite it or add a second', () => {
       const before = readdirSync(tempDir).sort();
 
@@ -404,6 +506,14 @@ describe('CLI Add Command', () => {
       expect(printed).toBe(`ubml add ${type}`);
       expect(failed(runAsPrinted([printed as string], tempDir))).toEqual([]);
     });
+  });
+
+  it('numbers a second file after the first in a folder with no workspace file', () => {
+    runUbml('add process billing');
+
+    expect(runUbml('add process shipping').exitCode).toBe(0);
+
+    expect(readFileSync(join(tempDir, 'shipping.process.ubml.yaml'), 'utf8')).toContain('  PR01010:\n');
   });
 
   it('creates the folder --dir names', () => {
