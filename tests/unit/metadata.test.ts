@@ -168,6 +168,10 @@ describe('Generated Metadata', () => {
       return prefixes;
     };
 
+    it('registers the prefix of every section keyed by id, so its ids are counted and checked', () => {
+      expect([...keyedPrefixes()].filter((prefix) => !(prefix in ID_PREFIXES))).toEqual([]);
+    });
+
     it('lets every reference field hold an id that some section is keyed by', () => {
       const keyed = keyedPrefixes();
       const defs = (refsDefsSchema as { $defs: Record<string, { pattern?: string }> }).$defs;
@@ -185,8 +189,11 @@ describe('Generated Metadata', () => {
       expect([...used].filter((name) => !keyed.has(defs[name]?.pattern?.match(/^\^([A-Z]+)\\d/)?.[1] ?? ''))).toEqual([]);
     });
 
-    it('registers locations under the prefix their section is keyed by', () => {
+    it('registers locations, ROI analyses and mining sources under the prefixes their sections are keyed by', () => {
       expect(ID_PREFIXES.LO).toBe('location');
+      expect(ID_PREFIXES.ROI).toBe('roi');
+      expect(ID_PREFIXES.MS).toBe('miningSource');
+      expect(isValidId('ROI00010')).toBe(true);
       expect(getElementTypeFromId('LO00001')).toBe('location');
     });
 

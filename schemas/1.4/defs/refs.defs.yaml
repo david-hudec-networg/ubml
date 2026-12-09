@@ -270,6 +270,23 @@ $defs:
       category: analysis
       categoryDisplayName: "Analysis"
 
+  RoiRef:
+    description: |
+      Reference to an ROI analysis (ROI### pattern).
+
+      ROI analyses weigh the costs of a change against its benefits.
+
+      Examples: ROI00001, ROI00010, ROI00100
+    type: string
+    pattern: "^ROI\\d{5,}$"
+    x-ubml:
+      prefix: "ROI"
+      humanName: "ROI Analysis ID"
+      shortDescription: "ROI analyses"
+      errorHint: "ROI + 5+ digits (e.g., ROI00001, ROI00010)"
+      category: analysis
+      categoryDisplayName: "Analysis"
+
   TermRef:
     description: |
       Reference to a glossary term (TM### pattern).
@@ -532,6 +549,24 @@ $defs:
       errorHint: "VW + 5+ digits (e.g., VW00001, VW00010)"
       category: other
       categoryDisplayName: "Other"
+
+  MiningSourceRef:
+    description: |
+      Reference to a process mining source (MS### pattern).
+
+      A mining source says where an event log comes from and how its
+      columns map onto a process.
+
+      Examples: MS00001, MS00010, MS00100
+    type: string
+    pattern: "^MS\\d{5,}$"
+    x-ubml:
+      prefix: "MS"
+      humanName: "Mining Source ID"
+      shortDescription: "Mining sources"
+      errorHint: "MS + 5+ digits (e.g., MS00001, MS00010)"
+      category: advanced
+      categoryDisplayName: "Advanced"
 
   # ==========================================================================
   # DATA OBJECT REFERENCES
