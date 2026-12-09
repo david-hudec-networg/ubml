@@ -3,7 +3,7 @@
 # ============================================================================
 # Schema for .process.ubml.yaml files - process definitions.
 #
-# FILE PATTERN: *.process.ubml.yaml
+# FILE PATTERN: process.ubml.yaml, or <name>.process.ubml.yaml for each further process
 # ============================================================================
 
 $schema: "https://json-schema.org/draft/2020-12/schema"
@@ -28,7 +28,7 @@ description: |
   A workspace starts with the process.ubml.yaml that `ubml init` writes, and
   each further process gets a file of its own, named for it.
   
-  FILE NAMING: *.process.ubml.yaml
+  FILE NAMING: process.ubml.yaml, or <name>.process.ubml.yaml for each further process
   Examples:
     - process.ubml.yaml
     - order-fulfillment.process.ubml.yaml

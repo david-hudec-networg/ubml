@@ -3,7 +3,7 @@
 # ============================================================================
 # Schema for .hypotheses.ubml.yaml files - hypothesis tree definitions.
 #
-# FILE PATTERN: *.hypotheses.ubml.yaml
+# FILE PATTERN: hypotheses.ubml.yaml, or <domain>.hypotheses.ubml.yaml once split
 # ============================================================================
 
 $schema: "https://json-schema.org/draft/2020-12/schema"
@@ -27,7 +27,7 @@ description: |
   - Clear communication of reasoning
   - Progress tracking on analysis
   
-  FILE NAMING: *.hypotheses.ubml.yaml
+  FILE NAMING: hypotheses.ubml.yaml, or <domain>.hypotheses.ubml.yaml once split
   Examples:
     - hypotheses.ubml.yaml
     - billing.hypotheses.ubml.yaml

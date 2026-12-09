@@ -3,7 +3,7 @@
 # ============================================================================
 # Schema for .links.ubml.yaml files - links between the steps of one process.
 #
-# FILE PATTERN: *.links.ubml.yaml
+# FILE PATTERN: links.ubml.yaml, or <name>.links.ubml.yaml for each further process
 # ============================================================================
 
 $schema: "https://json-schema.org/draft/2020-12/schema"
@@ -40,7 +40,7 @@ description: |
   - Scheduling: Timing dependencies
   - Data flow: Information passing
 
-  FILE NAMING: *.links.ubml.yaml
+  FILE NAMING: links.ubml.yaml, or <name>.links.ubml.yaml for each further process
   Examples:
     - links.ubml.yaml
     - order-approval.links.ubml.yaml

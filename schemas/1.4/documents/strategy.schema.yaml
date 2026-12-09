@@ -3,7 +3,7 @@
 # ============================================================================
 # Schema for .strategy.ubml.yaml files - strategic element definitions.
 #
-# FILE PATTERN: *.strategy.ubml.yaml
+# FILE PATTERN: strategy.ubml.yaml
 # ============================================================================
 
 $schema: "https://json-schema.org/draft/2020-12/schema"
@@ -32,7 +32,7 @@ description: |
   One strategy per workspace: a single strategic context for every process
   in it. `ubml validate` warns about a second strategy file.
   
-  FILE NAMING: *.strategy.ubml.yaml
+  FILE NAMING: strategy.ubml.yaml
   Example: strategy.ubml.yaml
 
 # CLI metadata - structured data for tooling

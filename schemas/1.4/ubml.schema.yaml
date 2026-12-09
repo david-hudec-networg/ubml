@@ -57,19 +57,19 @@ description: |
   │ File Pattern                   │ Purpose                                │
   ├────────────────────────────────┼────────────────────────────────────────┤
   │ *.workspace.ubml.yaml          │ Root workspace configuration           │
-  │ *.process.ubml.yaml            │ Process definitions                    │
-  │ *.actors.ubml.yaml             │ Actors, skills, resource pools         │
-  │ *.entities.ubml.yaml           │ Entities, documents, locations         │
-  │ *.scenarios.ubml.yaml          │ Simulation scenarios                   │
-  │ *.hypotheses.ubml.yaml         │ Hypothesis trees                       │
-  │ *.strategy.ubml.yaml           │ Value streams, capabilities            │
-  │ *.metrics.ubml.yaml            │ KPIs and ROI analyses                  │
-  │ *.mining.ubml.yaml             │ Process mining configuration           │
-  │ *.views.ubml.yaml              │ Custom views and diagrams              │
-  │ *.links.ubml.yaml              │ Links between steps of one process     │
-  │ *.glossary.ubml.yaml           │ Terminology and definitions            │
-  │ *.sources.ubml.yaml            │ Knowledge source catalog               │
-  │ *.insights.ubml.yaml           │ Atomic derived knowledge               │
+  │ process.ubml.yaml              │ Process definitions                    │
+  │ actors.ubml.yaml               │ Actors, skills, resource pools         │
+  │ entities.ubml.yaml             │ Entities, documents, locations         │
+  │ scenarios.ubml.yaml            │ Simulation scenarios                   │
+  │ hypotheses.ubml.yaml           │ Hypothesis trees                       │
+  │ strategy.ubml.yaml             │ Value streams, capabilities            │
+  │ metrics.ubml.yaml              │ KPIs and ROI analyses                  │
+  │ mining.ubml.yaml               │ Process mining configuration           │
+  │ views.ubml.yaml                │ Custom views and diagrams              │
+  │ links.ubml.yaml                │ Links between steps of one process     │
+  │ glossary.ubml.yaml             │ Terminology and definitions            │
+  │ sources.ubml.yaml              │ Knowledge source catalog               │
+  │ insights.ubml.yaml             │ Atomic derived knowledge               │
   └────────────────────────────────┴────────────────────────────────────────┘
   
   This root schema validates combined files containing multiple sections.
@@ -87,8 +87,8 @@ description: |
   For VS Code support, add to settings.json:
   
     "yaml.schemas": {
-      "https://ubml.talxis.com/schemas/1.4/documents/process.schema.yaml": "*.process.ubml.yaml",
-      "https://ubml.talxis.com/schemas/1.4/documents/actors.schema.yaml": "*.actors.ubml.yaml",
+      "https://ubml.talxis.com/schemas/1.4/documents/process.schema.yaml": ["process.ubml.yaml", "*.process.ubml.yaml"],
+      "https://ubml.talxis.com/schemas/1.4/documents/actors.schema.yaml": ["actors.ubml.yaml", "*.actors.ubml.yaml"],
       ...
     }
   

@@ -113,6 +113,18 @@ export function addCommandFor(type: DocumentType): string | undefined {
 }
 
 /**
+ * The names a type's files take: the one named for it, then a process's name
+ * for each further process, or a business domain's once the file is split (P3.4).
+ */
+export function fileNamesFor(type: DocumentType): string {
+  if (type === 'workspace') return '*.workspace.ubml.yaml';
+  const named = `${type}.ubml.yaml`;
+  if ((ONE_FILE_TYPES as readonly DocumentType[]).includes(type)) return named;
+  if ((PER_PROCESS_TYPES as readonly DocumentType[]).includes(type)) return `${named}, or <name>.${named} for each further process`;
+  return `${named}, or <domain>.${named} once split`;
+}
+
+/**
  * Document template type.
  */
 type TemplateType = typeof SCAFFOLDED_TYPES[number];

@@ -3,7 +3,7 @@
 # ============================================================================
 # Schema for .insights.ubml.yaml files - atomic derived knowledge.
 #
-# FILE PATTERN: *.insights.ubml.yaml
+# FILE PATTERN: insights.ubml.yaml
 # ============================================================================
 
 $schema: "https://json-schema.org/draft/2020-12/schema"
@@ -33,7 +33,7 @@ description: |
   it grows. An insight carries topic tags instead of a filename prefix, and
   `ubml show --tag <tag>` lists everything that carries a tag.
   
-  FILE NAMING: *.insights.ubml.yaml
+  FILE NAMING: insights.ubml.yaml
   Example: insights.ubml.yaml
 
 # CLI metadata - structured data for tooling

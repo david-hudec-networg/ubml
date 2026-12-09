@@ -3,7 +3,7 @@
 # ============================================================================
 # Schema for .glossary.ubml.yaml files - terminology and definitions.
 #
-# FILE PATTERN: *.glossary.ubml.yaml
+# FILE PATTERN: glossary.ubml.yaml
 # ============================================================================
 
 $schema: "https://json-schema.org/draft/2020-12/schema"
@@ -40,7 +40,7 @@ description: |
   - Translations: The preferred word in other languages
   - Context: Where/how it's used
   
-  FILE NAMING: *.glossary.ubml.yaml
+  FILE NAMING: glossary.ubml.yaml
   Example: glossary.ubml.yaml
 
 # CLI metadata - structured data for tooling

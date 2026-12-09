@@ -327,7 +327,7 @@ export async function createValidator(): Promise<Validator> {
         return {
           valid: false,
           errors: [{
-            message: `Could not detect document type. Expected pattern: *.{type}.ubml.yaml`,
+            message: `Could not detect document type. Expected {type}.ubml.yaml, or <name>.{type}.ubml.yaml`,
             line: 1,
             column: 1,
           }],

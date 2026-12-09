@@ -48,9 +48,15 @@ ubml: "${SCHEMA_VERSION}"
     it('should warn for unknown document types', () => {
       const yaml = `ubml: "${SCHEMA_VERSION}"`;
       const result = parse(yaml, 'unknown.yaml');
-      
+
       expect(result.warnings.length).toBeGreaterThan(0);
       expect(result.warnings[0].message).toContain('Could not detect document type');
+    });
+
+    it('names the two names a file can take when its name gives no type', () => {
+      const result = parse(`ubml: "${SCHEMA_VERSION}"`, 'notes.ubml.yaml');
+
+      expect(result.warnings[0].message).toContain('Expected {type}.ubml.yaml, or <name>.{type}.ubml.yaml');
     });
 
     it('should provide source location for JSON paths', () => {

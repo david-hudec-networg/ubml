@@ -17,6 +17,7 @@ import {
   validateWorkspaceStructure,
 } from '../../src/semantic-validator.js';
 import { DOCUMENT_TYPES, type DocumentType } from '../../src/metadata.js';
+import { fileNamesFor } from '../../src/cli/commands/init.js';
 
 const described = (type: string) =>
   ((documentSchemas as unknown as Record<string, { description: string }>)[type].description as string).replace(/\s+/g, ' ');
@@ -86,6 +87,10 @@ describe('what the descriptions say about how many files', () => {
 
     expect(cli.defaultFilename).toBe(type);
     expect(cli.exampleFilename).toBe(`${type}.ubml.yaml`);
+  });
+
+  it.each(DOCUMENT_TYPES.filter((type) => type !== 'workspace'))('%s names its files as `ubml schema` and `ubml help` print them', (type) => {
+    expect(described(type)).toContain(`FILE NAMING: ${fileNamesFor(type)}`);
   });
 });
 

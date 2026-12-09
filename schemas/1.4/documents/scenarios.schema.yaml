@@ -3,7 +3,7 @@
 # ============================================================================
 # Schema for .scenarios.ubml.yaml files - simulation scenario definitions.
 #
-# FILE PATTERN: *.scenarios.ubml.yaml
+# FILE PATTERN: scenarios.ubml.yaml, or <domain>.scenarios.ubml.yaml once split
 # ============================================================================
 
 $schema: "https://json-schema.org/draft/2020-12/schema"
@@ -27,7 +27,7 @@ description: |
   - Process improvement validation
   - Resource optimization
   
-  FILE NAMING: *.scenarios.ubml.yaml
+  FILE NAMING: scenarios.ubml.yaml, or <domain>.scenarios.ubml.yaml once split
   Examples:
     - scenarios.ubml.yaml
     - billing.scenarios.ubml.yaml

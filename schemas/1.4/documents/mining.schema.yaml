@@ -3,7 +3,7 @@
 # ============================================================================
 # Schema for .mining.ubml.yaml files - process mining configuration.
 #
-# FILE PATTERN: *.mining.ubml.yaml
+# FILE PATTERN: mining.ubml.yaml, or <domain>.mining.ubml.yaml once split
 # ============================================================================
 
 $schema: "https://json-schema.org/draft/2020-12/schema"
@@ -26,7 +26,7 @@ description: |
   - Mapping resources to actors
   - Conformance checking
   
-  FILE NAMING: *.mining.ubml.yaml
+  FILE NAMING: mining.ubml.yaml, or <domain>.mining.ubml.yaml once split
   Examples:
     - mining.ubml.yaml
     - billing.mining.ubml.yaml

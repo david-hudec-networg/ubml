@@ -44,17 +44,17 @@ schemas/
 │   └── view.types.yaml           # View, ViewFilter, ViewStyling
 │
 └── documents/                    # Layer 3: File-Level Validation
-    ├── actors.schema.yaml        # *.actors.ubml.yaml
-    ├── entities.schema.yaml      # *.entities.ubml.yaml
-    ├── glossary.schema.yaml      # *.glossary.ubml.yaml
-    ├── hypotheses.schema.yaml    # *.hypotheses.ubml.yaml
-    ├── links.schema.yaml         # *.links.ubml.yaml
-    ├── metrics.schema.yaml       # *.metrics.ubml.yaml
-    ├── mining.schema.yaml        # *.mining.ubml.yaml
-    ├── process.schema.yaml       # *.process.ubml.yaml
-    ├── scenarios.schema.yaml     # *.scenarios.ubml.yaml
-    ├── strategy.schema.yaml      # *.strategy.ubml.yaml
-    ├── views.schema.yaml         # *.views.ubml.yaml
+    ├── actors.schema.yaml        # actors.ubml.yaml, or <domain>.actors.ubml.yaml once split
+    ├── entities.schema.yaml      # entities.ubml.yaml, or <domain>.entities.ubml.yaml once split
+    ├── glossary.schema.yaml      # glossary.ubml.yaml
+    ├── hypotheses.schema.yaml    # hypotheses.ubml.yaml, or <domain>.hypotheses.ubml.yaml once split
+    ├── links.schema.yaml         # links.ubml.yaml, or <name>.links.ubml.yaml for each further process
+    ├── metrics.schema.yaml       # metrics.ubml.yaml, or <domain>.metrics.ubml.yaml once split
+    ├── mining.schema.yaml        # mining.ubml.yaml, or <domain>.mining.ubml.yaml once split
+    ├── process.schema.yaml       # process.ubml.yaml, or <name>.process.ubml.yaml for each further process
+    ├── scenarios.schema.yaml     # scenarios.ubml.yaml, or <domain>.scenarios.ubml.yaml once split
+    ├── strategy.schema.yaml      # strategy.ubml.yaml
+    ├── views.schema.yaml         # views.ubml.yaml, or <domain>.views.ubml.yaml once split
     └── workspace.schema.yaml     # *.workspace.ubml.yaml
 ```
 
@@ -75,7 +75,7 @@ schemas/
 │ process.schema  │    │ actors.schema   │   ...    │ hypotheses.*    │
 │                 │    │                 │          │                 │
 │ Validates:      │    │ Validates:      │          │ Validates:      │
-│ *.process.ubml  │    │ *.actors.ubml   │          │ *.hypotheses.*  │
+│ process files   │    │ actors files    │          │ hypotheses files│
 └────────┬────────┘    └────────┬────────┘          └────────┬────────┘
          │                      │                            │
          ▼                      ▼                            ▼

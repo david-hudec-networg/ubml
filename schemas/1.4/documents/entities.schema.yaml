@@ -3,7 +3,7 @@
 # ============================================================================
 # Schema for .entities.ubml.yaml files - information model definitions.
 #
-# FILE PATTERN: *.entities.ubml.yaml
+# FILE PATTERN: entities.ubml.yaml, or <domain>.entities.ubml.yaml once split
 # ============================================================================
 
 $schema: "https://json-schema.org/draft/2020-12/schema"
@@ -33,7 +33,7 @@ description: |
   sprint, source, system or whatever subject arrived first; entity ids stay
   unique across the workspace, whichever file holds them.
   
-  FILE NAMING: *.entities.ubml.yaml
+  FILE NAMING: entities.ubml.yaml, or <domain>.entities.ubml.yaml once split
   Examples:
     - entities.ubml.yaml
     - billing.entities.ubml.yaml

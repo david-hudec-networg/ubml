@@ -3,7 +3,7 @@
 # ============================================================================
 # Schema for .views.ubml.yaml files - custom view and diagram configurations.
 #
-# FILE PATTERN: *.views.ubml.yaml
+# FILE PATTERN: views.ubml.yaml, or <domain>.views.ubml.yaml once split
 # ============================================================================
 
 $schema: "https://json-schema.org/draft/2020-12/schema"
@@ -26,7 +26,7 @@ description: |
   - Diagram customization
   - Comparison and analysis
   
-  FILE NAMING: *.views.ubml.yaml
+  FILE NAMING: views.ubml.yaml, or <domain>.views.ubml.yaml once split
   Examples:
     - views.ubml.yaml
     - billing.views.ubml.yaml

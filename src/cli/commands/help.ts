@@ -26,7 +26,7 @@ import {
   type DocumentType,
 } from '../../metadata.js';
 import { INDENT, header, subheader, dim, code, highlight, descriptionLines } from '../formatters/text';
-import { SCAFFOLDED_TYPES, addCommandFor } from './init';
+import { SCAFFOLDED_TYPES, addCommandFor, fileNamesFor } from './init';
 
 // =============================================================================
 // Helpers
@@ -160,7 +160,7 @@ function showConcepts(): void {
   console.log(subheader('Processes'));
   console.log(INDENT + 'Business workflows with steps, decisions, and links.');
   console.log(INDENT + 'Processes can be hierarchical (L1-L4) for detail levels.');
-  console.log(INDENT + dim('File: *.process.ubml.yaml'));
+  console.log(INDENT + dim('File: ' + fileNamesFor('process')));
   console.log();
   
   console.log(subheader('Steps'));
@@ -246,7 +246,7 @@ function showDocumentHelp(docType: string): void {
   console.log();
   
   console.log(subheader('File Pattern'));
-  console.log(INDENT + `*.${docType}.ubml.yaml`);
+  console.log(INDENT + fileNamesFor(docType as DocumentType));
   console.log();
   
   if (info.sections.length > 0) {

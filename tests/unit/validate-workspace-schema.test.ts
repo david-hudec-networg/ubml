@@ -27,6 +27,17 @@ describe('validateWorkspace schema errors', () => {
     rmSync(tempDir, { recursive: true, force: true });
   });
 
+  it('says which names a file it skips can take, also for a name that ends in a type with no dot before it', async () => {
+    writeFileSync(join(tempDir, 'test.workspace.ubml.yaml'), `ubml: "${SCHEMA_VERSION}"\nname: Test\n`);
+    writeFileSync(join(tempDir, 'hr-actors.ubml.yaml'), `ubml: "${SCHEMA_VERSION}"\nactors: {}\n`);
+
+    const result = await validateWorkspace(tempDir);
+
+    const skipped = result.structureWarnings.find((w) => w.code === 'SKIPPED_FILE');
+    expect(skipped?.message).toContain('hr-actors.ubml.yaml');
+    expect(skipped?.message).toContain('its name is neither <type>.ubml.yaml nor <name>.<type>.ubml.yaml');
+  });
+
   it('reports schema violations (not just reference/semantic issues) for a file in a workspace', async () => {
     writeFileSync(
       join(tempDir, 'actors.ubml.yaml'),

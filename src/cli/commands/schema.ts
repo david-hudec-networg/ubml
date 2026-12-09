@@ -24,7 +24,7 @@ import {
 import { DOCUMENT_TYPES, type DocumentType } from '../../metadata.js';
 import { documentSchemas } from '../../generated/bundled.js';
 import { INDENT, header, subheader, dim, success, highlight, code, descriptionLines } from '../formatters/text';
-import { addCommandFor } from './init';
+import { addCommandFor, fileNamesFor } from './init';
 
 /** Where a property's description starts: under its name, one step in. */
 const DESCRIPTION_INDENT = INDENT + INDENT + '  ';
@@ -157,7 +157,7 @@ function displayDocumentType(type: DocumentType, options: { properties?: boolean
     console.log(line);
   }
   console.log();
-  console.log(subheader('File Pattern:') + ' ' + highlight(info.filePattern));
+  console.log(subheader('File Pattern:') + ' ' + highlight(fileNamesFor(info.type)));
   console.log(subheader('Example:') + '      ' + code(info.exampleFilename));
   console.log();
 

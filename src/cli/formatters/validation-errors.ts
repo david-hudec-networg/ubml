@@ -142,7 +142,7 @@ function formatAdditionalPropertiesError(
   // Special handling for common misplacements
   const misplacementHints: Record<string, string> = {
     'steps': 'Steps belong inside a process definition, not at the document root.',
-    'actors': 'For a process document, actors should be in a separate *.actors.ubml.yaml file.',
+    'actors': 'Actors belong in actors.ubml.yaml, not in a process document.',
     'duration': 'If this is at the process level, use it inside individual steps instead.',
     'raci': 'RACI should be inside a step definition.',
     'guard': 'Guards belong on links or steps, not at the process level.',

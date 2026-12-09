@@ -3,7 +3,7 @@
 # ============================================================================
 # Schema for .actors.ubml.yaml files - actor and organization definitions.
 #
-# FILE PATTERN: *.actors.ubml.yaml
+# FILE PATTERN: actors.ubml.yaml, or <domain>.actors.ubml.yaml once split
 # ============================================================================
 
 $schema: "https://json-schema.org/draft/2020-12/schema"
@@ -33,7 +33,7 @@ description: |
   sprint, source, system or whatever subject arrived first; actor ids stay
   unique across the workspace, whichever file holds them.
   
-  FILE NAMING: *.actors.ubml.yaml
+  FILE NAMING: actors.ubml.yaml, or <domain>.actors.ubml.yaml once split
   Examples:
     - actors.ubml.yaml
     - billing.actors.ubml.yaml

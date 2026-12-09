@@ -301,7 +301,8 @@ async function findSkippedUBMLFiles(
  * Validate all UBML documents in a workspace directory.
  * 
  * If a workspace file exists with a `documents` array, those files are validated.
- * Otherwise, all *.{type}.ubml.yaml files are discovered and validated.
+ * Otherwise, every file named for a document type (process.ubml.yaml,
+ * order-fulfillment.process.ubml.yaml) is discovered and validated.
  * 
  * @param dir - Directory to validate
  * @param options - Validation options
@@ -549,8 +550,8 @@ export async function validateWorkspace(
   const skippedFiles = await findSkippedUBMLFiles(absoluteDir, fs, files);
   const skippedWarnings: WorkspaceWarning[] = skippedFiles.map(file => ({
     code: 'SKIPPED_FILE',
-    message: `File "${file}" not validated (doesn't match *.{type}.ubml.yaml pattern)`,
-    suggestion: 'Valid patterns: *.process.ubml.yaml, *.actors.ubml.yaml, *.entities.ubml.yaml, etc.',
+    message: `File "${file}" not validated (its name is neither <type>.ubml.yaml nor <name>.<type>.ubml.yaml)`,
+    suggestion: 'Name it for its type, as actors.ubml.yaml, with a business domain in front once a file is split (billing.actors.ubml.yaml); a further process file is named for its process: order-fulfillment.process.ubml.yaml',
     files: [file],
   }));
 
