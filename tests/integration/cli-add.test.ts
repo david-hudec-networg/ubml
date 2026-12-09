@@ -304,6 +304,31 @@ describe('CLI Add Command', () => {
       expect(stdout).toContain('Run: ubml add entities');
     });
 
+    it('refuses a second process document in a folder below the workspace too', () => {
+      const result = runUbml('add process --dir ./sales');
+
+      expect(result.exitCode).not.toBe(0);
+      expect(result.stderr).toContain('This workspace already has a process document: process.ubml.yaml');
+      expect(existsSync(join(tempDir, 'sales'))).toBe(false);
+    });
+
+    it('names a document of the type in a folder below the workspace', () => {
+      expect(runUbml('add entities --dir ./billing').exitCode).toBe(0);
+
+      const result = runUbml('add entities');
+
+      expect(result.exitCode).not.toBe(0);
+      expect(result.stderr).toContain('This workspace already has an entities document: billing/entities.ubml.yaml');
+    });
+
+    it('leaves a workspace nested inside this one to itself', () => {
+      mkdirSync(join(tempDir, 'inner'));
+      writeFileSync(join(tempDir, 'inner', 'inner.workspace.ubml.yaml'), `ubml: "${SCHEMA_VERSION}"\nname: Inner\n`);
+      expect(runUbml('add entities --dir ./inner').exitCode).toBe(0);
+
+      expect(runUbml('add entities').exitCode).toBe(0);
+    });
+
     it('lists the files of the whole workspace for a folder below it', () => {
       runUbml('add actors sales --dir ./sales');
 

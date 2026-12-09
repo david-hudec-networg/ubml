@@ -231,10 +231,11 @@ function addDocument(
   }
 
   const oneFile = (ONE_FILE_TYPES as readonly DocumentType[]).includes(type);
-  const sameType = type === 'workspace' || (named && !oneFile) ? undefined : held[0];
+  const sameType = type === 'workspace' || (named && !oneFile) ? undefined : workspaceFiles(dir).find((f) => f.type === type);
   if (sameType) {
     const article = /^[aeiou]/.test(type) ? 'an' : 'a';
-    console.error(chalk.red(`Error: This workspace already has ${article} ${type} document: ${basename(sameType.path)}`));
+    const where = relative(owningWorkspace(dir) ?? dir, sameType.path).split(sep).join('/');
+    console.error(chalk.red(`Error: This workspace already has ${article} ${type} document: ${where}`));
     console.error();
     if (oneFile) {
       console.error(`Add to that one: a workspace keeps one ${type} file.`);
