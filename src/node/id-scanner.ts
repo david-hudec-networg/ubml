@@ -8,7 +8,7 @@
  */
 
 import { readdirSync, readFileSync, writeFileSync, existsSync, mkdirSync } from 'fs';
-import { join, relative, sep } from 'path';
+import { dirname, join, relative, sep } from 'path';
 import { parse as parseYaml } from 'yaml';
 import {
   ID_CONFIG,
@@ -62,6 +62,17 @@ export function findWorkspaceFile(dir: string): string | undefined {
     // Directory doesn't exist or can't be read
   }
   return undefined;
+}
+
+/**
+ * The nearest folder at or above dir that holds a workspace file: the workspace
+ * dir belongs to.
+ */
+export function owningWorkspace(dir: string): string | undefined {
+  for (let at = dir; ; at = dirname(at)) {
+    if (findWorkspaceFile(at)) return at;
+    if (dirname(at) === at) return undefined;
+  }
 }
 
 /**

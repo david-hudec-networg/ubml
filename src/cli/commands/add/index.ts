@@ -10,7 +10,7 @@ import { Command } from 'commander';
 import chalk from 'chalk';
 import { existsSync, writeFileSync, readdirSync, mkdirSync } from 'fs';
 import { join, resolve, basename, dirname, relative, sep } from 'path';
-import { findWorkspaceFile, getIdCachePath, nextIdNumber, readIdStats, scanWorkspaceIds, skippedNote, syncedFrom, syncIdStats } from '../../../node/id-scanner';
+import { findWorkspaceFile, getIdCachePath, nextIdNumber, owningWorkspace, readIdStats, scanWorkspaceIds, skippedNote, syncedFrom, syncIdStats } from '../../../node/id-scanner';
 import {
   getDocumentTypeInfo,
   getSuggestedNextStep,
@@ -25,7 +25,7 @@ import {
 import { INDENT, success, highlight, code, dim } from '../../formatters/text';
 import { toKebabCase } from '../../../utils/index.js';
 import { createCommentedTemplate } from './templates.js';
-import { hasUbmlFiles, ONE_FILE_TYPES, PER_PROCESS_TYPES, SCAFFOLDED_TYPES } from '../init';
+import { hasUbmlFiles, ONE_FILE_TYPES, PER_PROCESS_TYPES, refuseNestedWorkspace, SCAFFOLDED_TYPES } from '../init';
 
 /**
  * Find existing UBML files in a directory.
@@ -48,17 +48,6 @@ function findExistingUbmlFiles(dir: string): { path: string; type: DocumentType 
   }
 
   return files;
-}
-
-/**
- * The nearest folder at or above dir that holds a workspace file: the workspace
- * dir belongs to.
- */
-function owningWorkspace(dir: string): string | undefined {
-  for (let at = dir; ; at = dirname(at)) {
-    if (findWorkspaceFile(at)) return at;
-    if (dirname(at) === at) return undefined;
-  }
 }
 
 /**
@@ -229,6 +218,7 @@ function addDocument(
     console.error('A folder holds one workspace. Edit that one.');
     process.exit(1);
   }
+  if (type === 'workspace') refuseNestedWorkspace(dir, options.force);
 
   const oneFile = (ONE_FILE_TYPES as readonly DocumentType[]).includes(type);
   const sameType = type === 'workspace' || (named && !oneFile) ? undefined : workspaceFiles(dir).find((f) => f.type === type);

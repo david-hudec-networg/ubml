@@ -473,6 +473,18 @@ describe('CLI Add Command', () => {
       expect(nextId('PR')).toBe('PR00510');
     });
 
+    it('makes a workspace in a folder of this one only with --force', () => {
+      mkdirSync(join(tempDir, 'nested'));
+
+      const refused = ubml(['add', 'workspace', '--dir', 'nested'], tempDir);
+      expect(refused.status).toBe(1);
+      expect(refused.output).toContain('This folder belongs to the workspace');
+      expect(readdirSync(join(tempDir, 'nested'))).toEqual([]);
+
+      expect(ubml(['add', 'workspace', '--dir', 'nested', '--force'], tempDir).status).toBe(0);
+      expect(existsSync(join(tempDir, 'nested', 'nested.workspace.ubml.yaml'))).toBe(true);
+    });
+
     it('numbers a file in a workspace nested inside this one after the ids of both', () => {
       runUbml('add process billing');
       runUbml('init inner --minimal --force');

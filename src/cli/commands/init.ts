@@ -10,9 +10,9 @@
 import { Command } from 'commander';
 import chalk from 'chalk';
 import { mkdirSync, writeFileSync, existsSync, readdirSync, readFileSync } from 'fs';
-import { join, resolve, basename, relative } from 'path';
+import { join, resolve, basename, dirname, relative, sep } from 'path';
 import { serialize } from '../../index';
-import { findWorkspaceFile } from '../../node/id-scanner';
+import { findWorkspaceFile, owningWorkspace } from '../../node/id-scanner';
 import { 
   DOCUMENT_TYPES, 
   SCHEMA_VERSION, 
@@ -35,6 +35,21 @@ export function hasUbmlFiles(dir: string): boolean {
   } catch {
     return false;
   }
+}
+
+/**
+ * Stop, unless forced, where a workspace made in dir would sit inside another:
+ * a folder inside a workspace belongs to it, so a workspace there is nested
+ * only on purpose.
+ */
+export function refuseNestedWorkspace(dir: string, force: boolean): void {
+  const outer = owningWorkspace(dirname(dir));
+  if (!outer || force) return;
+  const file = relative(process.cwd(), findWorkspaceFile(outer) ?? outer).split(sep).join('/');
+  console.error(chalk.red(`Error: This folder belongs to the workspace ${file}.`));
+  console.error();
+  console.error('Run ' + code('ubml add') + ' to add a document to that workspace, or add ' + code('--force') + ' to make a workspace nested in it.');
+  process.exit(1);
 }
 
 /**
@@ -355,15 +370,7 @@ function initCurrentDirectory(name: string, options: InitOptions): void {
     : resolve('.', name);
   const safeName = toKebabCase(name === '.' ? basename(process.cwd()) : name);
 
-  // Check if already inside a workspace
-  if (name !== '.' && !options.force) {
-    const parent = findWorkspaceFile(resolve('.'));
-    if (parent) {
-      console.error(chalk.yellow('Warning: Already inside workspace ' + basename(parent)));
-      console.error('Use --force to create nested workspace, or use "ubml init ."');
-      process.exit(1);
-    }
-  }
+  refuseNestedWorkspace(workspaceDir, options.force);
 
   // Create directory if it doesn't exist (when creating new subdirectory)
   if (workspaceDir !== resolve('.')) {
