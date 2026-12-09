@@ -520,6 +520,14 @@ describe('CLI Add Command', () => {
       expect(failed(runAsPrinted(commands, tempDir))).toEqual([]);
     });
 
+    it('from the README, starting where the workspace is made', () => {
+      const readme = readFileSync(join(originalCwd, 'README.md'), 'utf8').split('npx ubml').join('ubml');
+      const commands = printedCommands(readme, '## Getting Started', /^## /);
+
+      expect(commands).toContain('ubml add');
+      expect(failed(runAsPrinted(commands, tempDir))).toEqual([]);
+    });
+
     it('from ubml schema --workflow, starting where the workspace is made', () => {
       const commands = printedCommands(ubml(['schema', '--workflow'], tempDir).output, 'Quick start:');
 

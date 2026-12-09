@@ -47,7 +47,7 @@ export function runAsPrinted(commands: string[], from: string, fill: Record<stri
   let cwd = from;
   const ran: Ran[] = [];
   for (const command of commands) {
-    const [head, ...args] = command.split(/\s+/);
+    const [head, ...args] = (command.match(/"[^"]*"|\S+/g) ?? []).map((part) => part.replace(/^"(.*)"$/, '$1'));
     const filled = args.map((arg) =>
       Object.entries(fill).reduce((value, [placeholder, by]) => value.split(placeholder).join(by), arg),
     );

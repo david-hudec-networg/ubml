@@ -193,10 +193,11 @@ This generates template files with example content showing the UBML structure.
 # Browse your model
 npx ubml show process
 
-# Add elements interactively — the CLI guides you
+# See which documents you can add, and which one to add next
+npx ubml add
+
+# Add a process in a file of its own
 npx ubml add process "Order Fulfillment"
-npx ubml add step "Receive Order"
-npx ubml add actor "Warehouse Worker"
 
 # Validate everything
 npx ubml validate .
