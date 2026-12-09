@@ -9,11 +9,24 @@ import { describe, it, expect } from 'vitest';
 import { SCHEMA_VERSION } from '../../src/constants.js';
 import { parse } from '../../src/parser.js';
 import { createValidator } from '../../src/validator.js';
+import { TEMPLATE_DATA, getSectionComment } from '../../src/templates.js';
+import { getElementTypeInfo } from '../../src/schema/index.js';
+import { DOCUMENT_TYPES } from '../../src/metadata.js';
 
 // Import the templates by simulating what add.ts generates
 // We test the actual YAML output to ensure templates validate
 
 describe('CLI Templates', () => {
+  it('points every section comment at an element ubml syntax knows', () => {
+    const hints = DOCUMENT_TYPES.flatMap((type) =>
+      (TEMPLATE_DATA[type]?.sections ?? []).map((section) => getSectionComment(type, section.name).match(/ubml syntax (\w+)/)?.[1]),
+    ).filter((name): name is string => name !== undefined);
+
+    expect(hints).toContain('hypothesisTree');
+    expect(hints).toContain('roi');
+    expect(hints.filter((name) => !getElementTypeInfo(name))).toEqual([]);
+  });
+
   describe('Process Template', () => {
     const processYaml = `
 ubml: "${SCHEMA_VERSION}"

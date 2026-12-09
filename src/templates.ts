@@ -117,10 +117,10 @@ export function getDocumentHeader(type: DocumentType, name?: string): string {
 function sectionToElementType(sectionName: string): string {
   // Explicit mappings for irregular plurals or special cases
   const irregulars: Record<string, string> = {
-    hypothesisTrees: 'hypothesis',
+    hypothesisTrees: 'hypothesisTree',
     entities: 'entity',
     capabilities: 'capability',
-    roiAnalyses: 'roiAnalysis',
+    roiAnalyses: 'roi',
   };
 
   if (irregulars[sectionName]) {

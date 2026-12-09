@@ -12,6 +12,7 @@ See `/plan/README.md` for the roadmap and `/plan/00-design-decisions.md` for ope
 
 ### Fixed
 
+- **The property comments `ubml add hypotheses` and `ubml add metrics` write pointed at `ubml syntax hypothesis` and `ubml syntax roiAnalysis`, which answer "Unknown element type".** They now point at `ubml syntax hypothesisTree` and `ubml syntax roi`, and a test checks the element every such comment names.
 - **`getNextAvailableIds`, which hands out several ids at once, jumped to `01000` whenever a type's ids were lower,** while `getNextAvailableId` and `ubml nextid` go on from the highest: after `AC00011` it gave `AC01000` and `AC01010`. It now starts where a single next id would, with `AC00020`.
 - **`ubml add` refused a second document of a type only when the first sat in the same folder.** From a subfolder, or with `--dir`, a nameless `ubml add process` wrote a second process file into the workspace. The refusal now looks through the whole workspace the folder belongs to, a workspace nested inside it left to itself, and names the file it found by its path in the workspace.
 - **Outside a workspace, `ubml add` suggested `ubml add workspace`, which writes the workspace file alone.** The next step is now `ubml init .`, which makes the workspace and its first files, or `ubml add workspace` in a folder that already holds UBML files, where `ubml init .` stops.
