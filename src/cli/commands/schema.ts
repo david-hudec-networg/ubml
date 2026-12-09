@@ -188,7 +188,8 @@ function displayDocumentType(type: DocumentType, options: { properties?: boolean
     console.log();
     console.log('Use ' + code(`ubml schema ${type} --template`) + ' to see a starter template.');
     console.log('Use ' + code(`ubml schema ${type} --properties`) + ' to see all available properties.');
-    console.log('Use ' + code(addCommandFor(type)) + ' to create a new file of this type.');
+    const another = addCommandFor(type);
+    if (another) console.log('Use ' + code(another) + ' to create a new file of this type.');
     console.log();
   }
 }

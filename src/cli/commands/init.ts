@@ -87,12 +87,29 @@ function generateVscodeExtensions(): { recommendations: string[] } {
 export const SCAFFOLDED_TYPES = ['workspace', 'sources', 'insights', 'process', 'actors'] as const satisfies readonly DocumentType[];
 
 /**
- * The command that makes another document of a type, as it runs once `init`
- * has written its own.
+ * The documents a workspace keeps in one file however large they grow: its
+ * sources and insights, tagged by topic, and its one glossary and strategy
+ * (P3.4).
  */
-export function addCommandFor(type: DocumentType): string {
+export const ONE_FILE_TYPES = ['sources', 'insights', 'glossary', 'strategy'] as const satisfies readonly DocumentType[];
+
+/**
+ * The documents kept one per process and named for it (P3.4): a process, and
+ * the links kept apart from its process file.
+ */
+export const PER_PROCESS_TYPES = ['process', 'links'] as const satisfies readonly DocumentType[];
+
+/**
+ * The command that makes another document of a type, as it runs once `init`
+ * has written its own: none for a type kept in one file, a file named for the
+ * process for a further process, and a business domain's file for the rest,
+ * split off once the one `init` wrote is too big to read in one go (P3.4).
+ */
+export function addCommandFor(type: DocumentType): string | undefined {
   if (type === 'workspace') return 'ubml init <name>';
-  return (SCAFFOLDED_TYPES as readonly DocumentType[]).includes(type) ? `ubml add ${type} <name>` : `ubml add ${type}`;
+  if (!(SCAFFOLDED_TYPES as readonly DocumentType[]).includes(type)) return `ubml add ${type}`;
+  if ((PER_PROCESS_TYPES as readonly DocumentType[]).includes(type)) return `ubml add ${type} <name>`;
+  return (ONE_FILE_TYPES as readonly DocumentType[]).includes(type) ? undefined : `ubml add ${type} <domain>`;
 }
 
 /**

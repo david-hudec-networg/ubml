@@ -10,7 +10,10 @@ import { mkdtempSync, rmSync, existsSync, readdirSync, readFileSync, writeFileSy
 import { join } from 'path';
 import { tmpdir } from 'os';
 import { execSync } from 'child_process';
-import { SCAFFOLDED_TYPES } from '../../src/cli/commands/init.js';
+import { ONE_FILE_TYPES, SCAFFOLDED_TYPES } from '../../src/cli/commands/init.js';
+import type { DocumentType } from '../../src/metadata.js';
+
+const isOneFile = (type: DocumentType): boolean => (ONE_FILE_TYPES as readonly DocumentType[]).includes(type);
 import { printedCommands, runAsPrinted, ubml, type Ran } from './printed-commands.js';
 
 describe('CLI Add Command', () => {
@@ -235,13 +238,44 @@ describe('CLI Add Command', () => {
 
       expect(result.exitCode).not.toBe(0);
       expect(result.stderr).toContain(`This workspace already has ${article} ${type} document: ${type}.ubml.yaml`);
-      expect(result.stderr).toContain(`ubml add ${type} <name>`);
       expect(readdirSync(tempDir).sort()).toEqual(before);
     });
 
+    it.each([...ONE_FILE_TYPES])('refuses a second %s file under a name too, as a workspace keeps one', (type) => {
+      if (!existsSync(join(tempDir, `${type}.ubml.yaml`))) runUbml(`add ${type}`);
+      const before = readdirSync(tempDir).sort();
+
+      const { exitCode, stderr } = runUbml(`add ${type} second`);
+
+      expect(exitCode).not.toBe(0);
+      expect(stderr).toContain(`a workspace keeps one ${type} file`);
+      expect(readdirSync(tempDir).sort()).toEqual(before);
+    });
+
+    it.each(['sources', 'insights'])('offers no second %s file, as a workspace keeps them in one', (type) => {
+      const { stderr } = runUbml(`add ${type}`);
+
+      expect(stderr).toContain(`a workspace keeps one ${type} file`);
+      expect(stderr).not.toContain(`ubml add ${type} <`);
+    });
+
+    it('offers a further process a file of its own, named for it', () => {
+      const { stderr } = runUbml('add process');
+
+      expect(stderr).toContain('One process file per process, named for it');
+      expect(stderr).toContain('ubml add process <name>');
+    });
+
+    it('offers a business domain\'s actors file for once the one init wrote outgrows a reading', () => {
+      const { stderr } = runUbml('add actors');
+
+      expect(stderr).toContain('split it by business domain once it is too big to read in one go');
+      expect(stderr).toContain('ubml add actors <domain>');
+    });
+
     it('adds another one that is given a name', () => {
-      expect(runUbml('add sources workshop').exitCode).toBe(0);
-      expect(existsSync(join(tempDir, 'workshop.sources.ubml.yaml'))).toBe(true);
+      expect(runUbml('add process order-fulfillment').exitCode).toBe(0);
+      expect(existsSync(join(tempDir, 'order-fulfillment.process.ubml.yaml'))).toBe(true);
     });
 
     it('names the workspace the folder already has rather than offer to overwrite it or add a second', () => {
@@ -296,16 +330,20 @@ describe('CLI Add Command', () => {
       expect(failed(runAsPrinted([...new Set([suggested as string, ...examples])], tempDir))).toEqual([]);
     });
 
-    it.each([...SCAFFOLDED_TYPES.filter((type) => type !== 'workspace'), 'entities'])(
+    it.each([...SCAFFOLDED_TYPES.filter((type) => type !== 'workspace' && !isOneFile(type)), 'entities'])(
       'from ubml schema %s, in a workspace init made',
       (type) => {
         ubml(['init', '.'], tempDir);
         const printed = ubml(['schema', type], tempDir).output.match(/Use (ubml .+?) to create/)?.[1];
 
         expect(printed).toBeDefined();
-        expect(failed(runAsPrinted([printed as string], tempDir, { '<name>': 'another' }))).toEqual([]);
+        expect(failed(runAsPrinted([printed as string], tempDir, { '<domain>': 'billing', '<name>': 'order-fulfillment' }))).toEqual([]);
       },
     );
+
+    it.each(SCAFFOLDED_TYPES.filter(isOneFile))('ubml schema %s offers no second file, as a workspace keeps one', (type) => {
+      expect(ubml(['schema', type], tempDir).output).not.toMatch(/Use ubml add/);
+    });
 
     it('from ubml schema workspace, which points at init rather than add', () => {
       const printed = ubml(['schema', 'workspace'], tempDir).output.match(/Use (ubml .+?) to create/)?.[1];
@@ -317,13 +355,24 @@ describe('CLI Add Command', () => {
     it.each([
       ['processes', 'process', 'processes'],
       ['actors', 'actors', 'actors'],
-    ])('from ubml show %s, in a workspace init made whose %s file is emptied', (view, type, section) => {
+    ])('from ubml show %s, in a workspace init made whose %s file is emptied, which points at that file', (view, type, section) => {
       ubml(['init', '.'], tempDir);
       writeFileSync(join(tempDir, `${type}.ubml.yaml`), `ubml: "${SCHEMA_VERSION}"\n${section}: {}\n`);
+      const output = ubml(['show', view], tempDir).output;
+
+      expect(output).toContain(`to ${type}.ubml.yaml`);
+      expect(output).not.toMatch(/with: ubml/);
+    });
+
+    it.each([
+      ['processes', 'process'],
+      ['actors', 'actors'],
+    ])('from ubml show %s, in a workspace with no %s file', (view, type) => {
+      ubml(['init', '.', '--minimal'], tempDir);
       const printed = ubml(['show', view], tempDir).output.match(/with: (ubml .+)$/m)?.[1];
 
-      expect(printed).toBeDefined();
-      expect(failed(runAsPrinted([printed as string], tempDir, { '<name>': 'another' }))).toEqual([]);
+      expect(printed).toBe(`ubml add ${type}`);
+      expect(failed(runAsPrinted([printed as string], tempDir))).toEqual([]);
     });
   });
 

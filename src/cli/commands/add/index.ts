@@ -23,7 +23,7 @@ import {
 import { INDENT, success, highlight, code, dim } from '../../formatters/text';
 import { toKebabCase } from '../../../utils/index.js';
 import { createCommentedTemplate } from './templates.js';
-import { SCAFFOLDED_TYPES } from '../init';
+import { ONE_FILE_TYPES, PER_PROCESS_TYPES, SCAFFOLDED_TYPES } from '../init';
 
 /**
  * Find existing UBML files in a directory.
@@ -175,13 +175,21 @@ function addDocument(
     process.exit(1);
   }
 
-  const sameType = name ? undefined : held.find((f) => f.path !== filepath);
+  const oneFile = (ONE_FILE_TYPES as readonly DocumentType[]).includes(type);
+  const sameType = name && !oneFile ? undefined : held.find((f) => f.path !== filepath);
   if (sameType) {
     const article = /^[aeiou]/.test(type) ? 'an' : 'a';
     console.error(chalk.red(`Error: This workspace already has ${article} ${type} document: ${basename(sameType.path)}`));
     console.error();
-    console.error('Add to that one, or name another:');
-    console.error(INDENT + code(`ubml add ${type} <name>`));
+    if (oneFile) {
+      console.error(`Add to that one: a workspace keeps one ${type} file.`);
+    } else if ((PER_PROCESS_TYPES as readonly DocumentType[]).includes(type)) {
+      console.error(`One ${type} file per process, named for it:`);
+      console.error(INDENT + code(`ubml add ${type} <name>`));
+    } else {
+      console.error('Add to that one; split it by business domain once it is too big to read in one go:');
+      console.error(INDENT + code(`ubml add ${type} <domain>`));
+    }
     process.exit(1);
   }
 

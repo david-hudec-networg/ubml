@@ -19,7 +19,6 @@ import {
 } from '../../metadata.js';
 import { INDENT, header, subheader, dim, highlight, success } from '../formatters/text';
 import { findProposedElements } from '../../semantic-validator.js';
-import { addCommandFor } from './init';
 
 // =============================================================================
 // Workspace Parsing
@@ -388,6 +387,15 @@ function getStepIcon(kind: string): string {
 }
 
 /**
+ * Where the first elements of a type go: into the file that holds the type
+ * (P3.4), or a file `ubml add` makes when the workspace has none.
+ */
+function whereToAdd(info: WorkspaceInfo, type: DocumentType, what: string): string {
+  const held = info.files.find((f) => f.type === type);
+  return held ? `${what} to ${chalk.cyan(basename(held.path))}` : `${what} with: ${chalk.cyan(`ubml add ${type}`)}`;
+}
+
+/**
  * Show list of processes.
  */
 function showProcesses(dir: string): void {
@@ -402,7 +410,7 @@ function showProcesses(dir: string): void {
   if (info.processes.length === 0) {
     console.log(dim('No processes defined'));
     console.log();
-    console.log('Add a process with: ' + chalk.cyan(addCommandFor('process')));
+    console.log(whereToAdd(info, 'process', 'Add a process'));
   } else {
     for (const proc of info.processes) {
       const stepCount = proc.children?.length || 0;
@@ -430,7 +438,7 @@ function showActors(dir: string): void {
   if (info.actors.length === 0) {
     console.log(dim('No actors defined'));
     console.log();
-    console.log('Add actors with: ' + chalk.cyan(addCommandFor('actors')));
+    console.log(whereToAdd(info, 'actors', 'Add actors'));
   } else {
     // Group by type
     const byType = new Map<string, WorkspaceElement[]>();

@@ -416,12 +416,14 @@ function showRaciHelp(): void {
 }
 
 function howToStart(type: DocumentType): string[] {
-  if (type === 'workspace') return [code(addCommandFor(type)) + dim(' writes <name>.workspace.ubml.yaml')];
-  if (!(SCAFFOLDED_TYPES as readonly DocumentType[]).includes(type)) return [code(addCommandFor(type))];
-  return [
-    code('ubml init') + dim(` scaffolds ${type}.ubml.yaml - add to it, or name another:`),
-    code(addCommandFor(type)),
-  ];
+  const another = addCommandFor(type);
+  if (!another) return [code('ubml init') + dim(` scaffolds ${type}.ubml.yaml - keep them all in it, each tagged by topic.`)];
+  if (type === 'workspace') return [code(another) + dim(' writes <name>.workspace.ubml.yaml')];
+  if (!(SCAFFOLDED_TYPES as readonly DocumentType[]).includes(type)) return [code(another)];
+  const grow = type === 'process'
+    ? 'with a first process; give each further process a file of its own:'
+    : '- add to it; split it by business domain once it is too big to read in one go:';
+  return [code('ubml init') + dim(` scaffolds ${type}.ubml.yaml ${grow}`), code(another)];
 }
 
 function showWorkflow(): void {
