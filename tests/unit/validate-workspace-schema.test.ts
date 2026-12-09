@@ -10,8 +10,8 @@
  */
 
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { mkdtempSync, rmSync, writeFileSync } from 'fs';
-import { join } from 'path';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'fs';
+import { basename, join } from 'path';
 import { tmpdir } from 'os';
 import { SCHEMA_VERSION } from '../../src/constants.js';
 import { validateWorkspace } from '../../src/node/index.js';
@@ -59,5 +59,41 @@ actors:
     expect(fileResult!.errors.length).toBeGreaterThan(0);
     expect(fileResult!.errors.some((e) => e.code === 'additionalProperties')).toBe(true);
     expect(fileResult!.errors.some((e) => e.code === 'enum')).toBe(true);
+  });
+
+  const processFile = (id: string, kind: string) => `ubml: "${SCHEMA_VERSION}"
+processes:
+  PR${id}:
+    name: Order Fulfillment
+    steps:
+      ST${id}:
+        name: Receive order
+        kind: ${kind}
+`;
+
+  it('files an error under the file it is about, not under one whose name ends the same', async () => {
+    writeFileSync(join(tempDir, 'process.ubml.yaml'), processFile('00001', 'not-a-kind'));
+    writeFileSync(join(tempDir, 'order-fulfillment.process.ubml.yaml'), processFile('00010', 'action'));
+
+    const result = await validateWorkspace(tempDir);
+    const file = (name: string) => result.files.find((f) => basename(f.path) === name)!;
+
+    expect(file('process.ubml.yaml').errors.some((e) => e.code === 'enum')).toBe(true);
+    expect(file('order-fulfillment.process.ubml.yaml').errors).toEqual([]);
+  });
+
+  it('tells two files of one name in two folders apart', async () => {
+    mkdirSync(join(tempDir, 'a'));
+    mkdirSync(join(tempDir, 'b'));
+    writeFileSync(join(tempDir, 'a', 'process.ubml.yaml'), processFile('00001', 'action') + '    bogusProperty: true\n');
+    writeFileSync(join(tempDir, 'b', 'process.ubml.yaml'), processFile('00010', 'not-a-kind'));
+
+    const result = await validateWorkspace(tempDir);
+    const codes = (folder: string) => result.files.find((f) => f.path.endsWith(join(folder, 'process.ubml.yaml')))!.errors.map((e) => e.code);
+
+    expect(codes('a')).toContain('additionalProperties');
+    expect(codes('a')).not.toContain('enum');
+    expect(codes('b')).toContain('enum');
+    expect(codes('b')).not.toContain('additionalProperties');
   });
 });
