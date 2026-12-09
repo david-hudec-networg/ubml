@@ -241,6 +241,21 @@ export function scanWorkspaceIds(dir: string): WorkspaceIdScan {
 }
 
 /**
+ * The number that follows maxNum, the highest of a prefix: the next multiple of
+ * 10 with gaps, or minStart while the prefix has no ids yet. minStart is only a
+ * floor for an empty prefix: once ids exist the sequence continues from them, or
+ * a workspace numbered from 1 gets a 989-wide hole and two disjoint ranges in
+ * one document.
+ */
+export function nextIdNumber(
+  maxNum: number,
+  { useGaps = true, minStart = ID_CONFIG.addOffset }: { useGaps?: boolean; minStart?: number } = {}
+): number {
+  if (maxNum === 0) return minStart;
+  return useGaps ? Math.ceil((maxNum + 1) / 10) * 10 : maxNum + 1;
+}
+
+/**
  * Get the next available ID for a prefix in a workspace.
  * 
  * Uses workspace idStats for fast lookup when available.
@@ -296,21 +311,7 @@ export function getNextAvailableId(
     }
   }
   
-  // Calculate next number
-  let nextNum: number;
-  if (maxNum === 0) {
-    // No existing IDs, start from minStart
-    nextNum = minStart;
-  } else if (useGaps) {
-    // Round up to next multiple of 10. minStart is the floor for a workspace
-    // with no IDs yet; once IDs exist the sequence continues from them, or a
-    // workspace numbered from 1 gets a 989-wide hole and two disjoint ranges
-    // in one document.
-    nextNum = Math.ceil((maxNum + 1) / 10) * 10;
-  } else {
-    nextNum = maxNum + 1;
-  }
-  
+  const nextNum = nextIdNumber(maxNum, { useGaps, minStart });
   const id = formatId(prefix, nextNum);
   
   // Update workspace stats
@@ -400,19 +401,9 @@ export function getNextAvailableIds(
   return result;
 }
 
-/**
- * Sync idStats from actual file contents.
- * Use this to initialize cache or recover from inconsistencies.
- * 
- * @param dir - The workspace directory to scan
- * @returns The synced stats
- */
-export function syncIdStats(dir: string): IdStats {
-  // Scan all files to find actual IDs
-  const scan = scanWorkspaceIds(dir);
+/** The highest id number of each prefix a scan found, for the prefixes it found any of. */
+function highestIds(scan: WorkspaceIdScan): IdStats {
   const stats: IdStats = {};
-  
-  // Find max for each prefix
   for (const [prefix, ids] of scan.idsByPrefix.entries()) {
     let maxNum = 0;
     for (const id of ids) {
@@ -425,6 +416,20 @@ export function syncIdStats(dir: string): IdStats {
       stats[prefix] = maxNum;
     }
   }
+  return stats;
+}
+
+/**
+ * Sync idStats from actual file contents.
+ * Use this to initialize cache or recover from inconsistencies.
+ * 
+ * @param dir - The workspace directory to scan
+ * @returns The synced stats
+ */
+export function syncIdStats(dir: string): IdStats {
+  // Scan all files to find actual IDs
+  const scan = scanWorkspaceIds(dir);
+  const stats = highestIds(scan);
   
   // Write to cache. The scan is authoritative, so replace rather than merge -
   // a merge would silently discard a corrected value that is lower than the
