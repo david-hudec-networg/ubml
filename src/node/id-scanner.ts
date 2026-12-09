@@ -447,29 +447,36 @@ function highestIds(scan: WorkspaceIdScan): IdStats {
  * 
  * @param dir - The workspace directory to scan
  * @param scan - A scan of dir already made, so that it is not scanned twice
- * @returns The synced stats
+ * @returns The synced stats; after a scan that missed a file, the cache as it now stands, or none
  */
 export function syncIdStats(dir: string, scan: WorkspaceIdScan = scanWorkspaceIds(dir)): IdStats {
   const stats = highestIds(scan);
   
-  // Write to cache. The scan is authoritative, so replace rather than merge -
-  // a merge would silently discard a corrected value that is lower than the
-  // stale one, leaving syncids unable to repair the case it exists for.
-  if (Object.keys(stats).length > 0) {
-    writeIdStats(dir, stats, { replace: true });
+  // Write to cache. A scan that read every file is authoritative, so replace
+  // rather than merge - a merge would silently discard a corrected value that
+  // is lower than the stale one, leaving syncids unable to repair the case it
+  // exists for. A scan that missed a file only raises a cache that is there,
+  // and makes none: the ids in that file may be higher than any it counted.
+  const complete = scan.skipped.length === 0;
+  if (Object.keys(stats).length > 0 && (complete || readIdStats(dir))) {
+    writeIdStats(dir, stats, { replace: complete });
   }
 
-  return stats;
+  return complete ? stats : (readIdStats(dir) ?? {});
 }
 
 /**
  * Whether the id cache in dir holds what syncIdStats writes from scan: each
- * prefix the scan counted at its highest id. It does not where the cache could
- * not be written.
+ * prefix the scan counted at its highest id, or at least that after a scan that
+ * missed a file. It does not where the cache could not be written.
  */
 export function syncedFrom(dir: string, scan: WorkspaceIdScan): boolean {
   const cached = readIdStats(dir) ?? {};
-  return Object.entries(highestIds(scan)).every(([prefix, max]) => cached[prefix as IdPrefix] === max);
+  const complete = scan.skipped.length === 0;
+  return Object.entries(highestIds(scan)).every(([prefix, max = 0]) => {
+    const held = cached[prefix as IdPrefix] ?? 0;
+    return complete ? held === max : held >= max;
+  });
 }
 
 /**

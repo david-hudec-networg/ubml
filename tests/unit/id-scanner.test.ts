@@ -420,6 +420,42 @@ describe('ID Scanner', () => {
   });
 
   describe('syncIdStats', () => {
+    it('raises the cache but lowers nothing when a file could not be read', () => {
+      createWorkspaceFile();
+      createCacheFile({ AC: 1020, PR: 5 });
+      createFileWithIds('actors.ubml.yaml', {
+        actors: {
+          AC00011: { name: 'Actor 11' },
+        },
+      });
+      createFileWithIds('process.ubml.yaml', {
+        processes: {
+          PR00030: { name: 'Process 30' },
+        },
+      });
+      writeFileSync(join(tempDir, 'billing.actors.ubml.yaml'), 'actors: [AC01020');
+      const scan = scanWorkspaceIds(tempDir);
+
+      const stats = syncIdStats(tempDir, scan);
+
+      expect(readCacheFile()).toEqual({ AC: 1020, PR: 30 });
+      expect(stats).toEqual({ AC: 1020, PR: 30 });
+      expect(syncedFrom(tempDir, scan)).toBe(true);
+    });
+
+    it('makes no cache from a scan that missed a file', () => {
+      createWorkspaceFile();
+      createFileWithIds('actors.ubml.yaml', {
+        actors: {
+          AC00011: { name: 'Actor 11' },
+        },
+      });
+      writeFileSync(join(tempDir, 'billing.actors.ubml.yaml'), 'actors: [AC01020');
+
+      expect(syncIdStats(tempDir)).toEqual({});
+      expect(readCacheFile()).toBeUndefined();
+    });
+
     it('should lower a cached value that is ahead of the files', () => {
       createWorkspaceFile();
       createCacheFile({ AC: 1020 });

@@ -297,6 +297,12 @@ function doSyncIds(options: { dir: string }): void {
     process.exit(1);
   }
   
+  if (note && !existingStats) {
+    console.log('No idStats written, as the ids in what could not be read may be higher than those counted.');
+    console.log();
+    return;
+  }
+
   if (Object.keys(newStats).length === 0) {
     console.log('No IDs found in workspace files.');
     console.log();
@@ -314,7 +320,9 @@ function doSyncIds(options: { dir: string }): void {
   }
   
   console.log();
-  console.log(chalk.green('✓ idStats synced from file contents'));
+  console.log(note
+    ? chalk.yellow('idStats raised from the files that could be read; none was lowered')
+    : chalk.green('✓ idStats synced from file contents'));
   console.log();
 }
 

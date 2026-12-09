@@ -401,6 +401,25 @@ describe('CLI Add Command', () => {
       expect(ubml(['syncids'], tempDir).output).toContain(note);
     });
 
+    it('lowers no cached id from a scan that missed a file', () => {
+      writeFileSync(join(tempDir, 'broken.process.ubml.yaml'), `ubml: "${SCHEMA_VERSION}"\nprocesses:\n  PR00500:\n    name: Broken\n`);
+      runUbml('syncids');
+      writeFileSync(join(tempDir, 'broken.process.ubml.yaml'), 'processes: [PR00500');
+      const cachedPr = () => JSON.parse(readFileSync(join(tempDir, '.ubml', 'id-cache.json'), 'utf8')).maxIds.PR;
+
+      expect(ubml(['syncids'], tempDir).output).toContain('none was lowered');
+      expect(cachedPr()).toBe(500);
+    });
+
+    it('makes no id cache from a scan that missed a file, so nextid counts that file once it is fixed', () => {
+      writeFileSync(join(tempDir, 'broken.process.ubml.yaml'), 'processes: [PR00500');
+
+      expect(ubml(['syncids'], tempDir).output).toContain('No idStats written');
+      writeFileSync(join(tempDir, 'broken.process.ubml.yaml'), `ubml: "${SCHEMA_VERSION}"\nprocesses:\n  PR00500:\n    name: Broken\n`);
+
+      expect(nextId('PR')).toBe('PR00510');
+    });
+
     it('numbers a file in a workspace nested inside this one after the ids of both', () => {
       runUbml('add process billing');
       runUbml('init inner --minimal --force');
