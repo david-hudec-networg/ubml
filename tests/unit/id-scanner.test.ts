@@ -389,6 +389,20 @@ describe('ID Scanner', () => {
       expect(ids.get('PR')).toEqual(['PR01000', 'PR01010']);
     });
 
+    it('starts after the highest id the files hold, where getNextAvailableId does', () => {
+      createWorkspaceFile();
+      createFileWithIds('actors.ubml.yaml', {
+        actors: {
+          AC00011: { name: 'Actor 11' },
+        },
+      });
+
+      const ids = getNextAvailableIds([{ prefix: 'AC', count: 2 }], tempDir, { updateStats: false });
+
+      expect(ids.get('AC')).toEqual(['AC00020', 'AC00030']);
+      expect(ids.get('AC')?.[0]).toBe(getNextAvailableId('AC', tempDir).id);
+    });
+
     it('should use cache when available', () => {
       createWorkspaceFile();
       createCacheFile({ AC: 1050 });

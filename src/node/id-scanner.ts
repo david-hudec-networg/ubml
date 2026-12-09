@@ -390,11 +390,8 @@ export function getNextAvailableIds(
       }
     }
     
-    // Start from appropriate position
-    let nextNum = maxNum === 0 ? ID_CONFIG.addOffset : (useGaps ? Math.ceil((maxNum + 1) / 10) * 10 : maxNum + 1);
-    if (nextNum < ID_CONFIG.addOffset) {
-      nextNum = ID_CONFIG.addOffset;
-    }
+    // Start where getNextAvailableId would
+    let nextNum = nextIdNumber(maxNum, { useGaps });
     
     // Generate the requested number of IDs
     for (let i = 0; i < count; i++) {
