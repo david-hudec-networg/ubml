@@ -52,7 +52,7 @@ x-ubml-cli:
   categoryDisplayName: "Advanced"
   workflowOrder: 13
   shortDescription: "Define relationships between steps of one process."
-  defaultFilename: "cross-process"
+  defaultFilename: "links"
   detectBy:
     - links
   gettingStarted:

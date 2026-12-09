@@ -40,7 +40,7 @@ x-ubml-cli:
   categoryDisplayName: "Core Modeling"
   workflowOrder: 5
   shortDescription: "Define business processes with steps, links, and control flow."
-  defaultFilename: "sample"
+  defaultFilename: "process"
   detectBy:
     - processes
   gettingStarted:

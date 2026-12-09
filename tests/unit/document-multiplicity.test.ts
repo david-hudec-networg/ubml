@@ -10,6 +10,7 @@
 import { describe, it, expect } from 'vitest';
 import { documentSchemas } from '../../src/generated/bundled.js';
 import { parse } from '../../src/parser.js';
+import { createDocument } from '../../src/schema/index.js';
 import {
   DOCUMENT_MULTIPLICITY,
   validateDocuments,
@@ -76,9 +77,14 @@ describe('what the descriptions say about how many files', () => {
     expect(described(type)).toContain('topic tags instead of a filename prefix');
   });
 
-  it.each(DOCUMENT_TYPES.filter((type) => type !== 'workspace'))('%s gives the file named for its type as its example, as `ubml init` names the files it writes', (type) => {
-    const cli = (documentSchemas as unknown as Record<string, { 'x-ubml-cli': { exampleFilename: string } }>)[type]['x-ubml-cli'];
+  it('names the template `ubml schema <type> --template` prints for its type, as `ubml add` names the file', () => {
+    expect(createDocument('process').name).toBe('process');
+  });
 
+  it.each(DOCUMENT_TYPES.filter((type) => type !== 'workspace'))('%s gives the file named for its type as its default and its example, as `ubml init` names the files it writes', (type) => {
+    const cli = (documentSchemas as unknown as Record<string, { 'x-ubml-cli': { defaultFilename: string; exampleFilename: string } }>)[type]['x-ubml-cli'];
+
+    expect(cli.defaultFilename).toBe(type);
     expect(cli.exampleFilename).toBe(`${type}.ubml.yaml`);
   });
 });

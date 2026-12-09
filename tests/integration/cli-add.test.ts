@@ -82,7 +82,7 @@ describe('CLI Add Command', () => {
 
       expect(result.exitCode).toBe(0);
       const files = readdirSync(tempDir);
-      const processFile = files.find(f => f.endsWith('.process.ubml.yaml'));
+      const processFile = files.find(f => f === 'process.ubml.yaml');
       expect(processFile).toBeDefined();
     });
 
@@ -90,7 +90,7 @@ describe('CLI Add Command', () => {
       runUbml('add process');
 
       const files = readdirSync(tempDir);
-      const processFile = files.find(f => f.endsWith('.process.ubml.yaml'));
+      const processFile = files.find(f => f === 'process.ubml.yaml');
 
       if (processFile) {
         const content = readFileSync(join(tempDir, processFile), 'utf8');
@@ -117,7 +117,7 @@ describe('CLI Add Command', () => {
 
       expect(result.exitCode).toBe(0);
       const files = readdirSync(tempDir);
-      const actorsFile = files.find(f => f.endsWith('.actors.ubml.yaml'));
+      const actorsFile = files.find(f => f === 'actors.ubml.yaml');
       expect(actorsFile).toBeDefined();
     });
 
@@ -125,7 +125,7 @@ describe('CLI Add Command', () => {
       runUbml('add actors');
 
       const files = readdirSync(tempDir);
-      const actorsFile = files.find(f => f.endsWith('.actors.ubml.yaml'));
+      const actorsFile = files.find(f => f === 'actors.ubml.yaml');
 
       if (actorsFile) {
         const content = readFileSync(join(tempDir, actorsFile), 'utf8');
@@ -144,7 +144,7 @@ describe('CLI Add Command', () => {
 
       expect(result.exitCode).toBe(0);
       const files = readdirSync(tempDir);
-      const entitiesFile = files.find(f => f.endsWith('.entities.ubml.yaml'));
+      const entitiesFile = files.find(f => f === 'entities.ubml.yaml');
       expect(entitiesFile).toBeDefined();
     });
   });
@@ -165,17 +165,18 @@ describe('CLI Add Command', () => {
       createMinimalWorkspace();
     });
 
-    it.each(documentTypes)('should create valid %s document', (type) => {
+    it.each(documentTypes)('names and titles a new %s document for its type, as ubml init names the files it writes, and writes it valid', (type) => {
       const result = runUbml(`add ${type}`);
 
       expect(result.exitCode).toBe(0);
       const files = readdirSync(tempDir);
-      const targetFile = files.find(f => f.includes(`.${type}.ubml.yaml`));
+      const targetFile = files.find(f => f === `${type}.ubml.yaml`);
       expect(targetFile).toBeDefined();
 
       if (targetFile) {
         const content = readFileSync(join(tempDir, targetFile), 'utf8');
         expect(content).toContain(`ubml: "${SCHEMA_VERSION}"`);
+        expect(content.split('\n')[1]).toBe(`# ${type.charAt(0).toUpperCase()}${type.slice(1)}`);
       }
     });
   });
@@ -191,7 +192,7 @@ describe('CLI Add Command', () => {
 
       expect(result.exitCode).toBe(0);
       const files = readdirSync(tempDir);
-      const processFile = files.find(f => f.endsWith('.process.ubml.yaml'));
+      const processFile = files.find(f => f === 'process.ubml.yaml');
       expect(processFile).toBeDefined();
 
       if (processFile) {
@@ -241,6 +242,16 @@ describe('CLI Add Command', () => {
       expect(readdirSync(tempDir).sort()).toEqual(before);
     });
 
+    it.each(['add process --force', 'add process .'])('refuses `%s` too, and leaves the process file init wrote as it was', (args) => {
+      const before = readFileSync(join(tempDir, 'process.ubml.yaml'), 'utf8');
+
+      const result = runUbml(args);
+
+      expect(result.exitCode).not.toBe(0);
+      expect(result.stderr).toContain('This workspace already has a process document: process.ubml.yaml');
+      expect(readFileSync(join(tempDir, 'process.ubml.yaml'), 'utf8')).toBe(before);
+    });
+
     it.each([...ONE_FILE_TYPES])('refuses a second %s file under a name too, as a workspace keeps one', (type) => {
       if (!existsSync(join(tempDir, `${type}.ubml.yaml`))) runUbml(`add ${type}`);
       const before = readdirSync(tempDir).sort();
@@ -249,6 +260,16 @@ describe('CLI Add Command', () => {
 
       expect(exitCode).not.toBe(0);
       expect(stderr).toContain(`a workspace keeps one ${type} file`);
+      expect(readdirSync(tempDir).sort()).toEqual(before);
+    });
+
+    it('refuses a name no file name can be made from, rather than drop it', () => {
+      const before = readdirSync(tempDir).sort();
+
+      const result = ubml(['add', 'process', '東京'], tempDir);
+
+      expect(result.status).toBe(1);
+      expect(result.output).toContain('No file name can be made from "東京"');
       expect(readdirSync(tempDir).sort()).toEqual(before);
     });
 

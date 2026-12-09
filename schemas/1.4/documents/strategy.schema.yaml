@@ -41,7 +41,7 @@ x-ubml-cli:
   categoryDisplayName: "Strategy"
   workflowOrder: 10
   shortDescription: "Define value streams, capabilities, products, and services."
-  defaultFilename: "enterprise"
+  defaultFilename: "strategy"
   detectBy:
     - valueStreams
     - capabilities

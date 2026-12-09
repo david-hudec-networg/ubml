@@ -111,33 +111,9 @@ function showWhatCanBeAdded(dir: string): void {
     console.log(INDENT + code(command.padEnd(36)) + dim(`# Creates ${file}`));
   };
   const unheld = DOCUMENT_TYPES.find((type) => type !== 'workspace' && !existingTypes.includes(type));
-  if (unheld) example(`ubml add ${unheld}`, `${getDefaultName(unheld, dir)}.${unheld}.ubml.yaml`);
+  if (unheld) example(`ubml add ${unheld}`, `${unheld}.ubml.yaml`);
   example('ubml add process order-fulfillment', 'order-fulfillment.process.ubml.yaml');
   console.log();
-}
-
-/**
- * Get default name for a document type.
- */
-function getDefaultName(type: DocumentType, dir: string): string {
-  const defaults: Record<DocumentType, string> = {
-    workspace: basename(dir) || 'my-workspace',
-    process: 'sample',
-    actors: 'organization',
-    entities: 'data-model',
-    hypotheses: 'analysis',
-    scenarios: 'scenarios',
-    strategy: 'strategy',
-    metrics: 'kpis',
-    mining: 'mining',
-    views: 'views',
-    links: 'links',
-    glossary: 'glossary',
-    sources: 'sources',
-    insights: 'insights',
-  };
-
-  return defaults[type] || type;
 }
 
 /**
@@ -162,8 +138,15 @@ function addDocument(
   }
 
   // Generate filename
-  const baseName = name ? toKebabCase(name) : getDefaultName(type, dir);
-  const filename = `${baseName}.${type}.ubml.yaml`;
+  const named = name ? toKebabCase(name) : '';
+  if (name && !named && /[\p{L}\p{N}]/u.test(name)) {
+    console.error(chalk.red(`Error: No file name can be made from "${name}".`));
+    console.error();
+    console.error('Name it in Latin letters or digits; the name inside the file can say more.');
+    process.exit(1);
+  }
+  const baseName = named || (type === 'workspace' ? basename(dir) || 'my-workspace' : '');
+  const filename = baseName ? `${baseName}.${type}.ubml.yaml` : `${type}.ubml.yaml`;
   const filepath = join(dir, filename);
 
   const held = findExistingUbmlFiles(dir).filter((f) => f.type === type);
@@ -176,7 +159,7 @@ function addDocument(
   }
 
   const oneFile = (ONE_FILE_TYPES as readonly DocumentType[]).includes(type);
-  const sameType = name && !oneFile ? undefined : held.find((f) => f.path !== filepath);
+  const sameType = type === 'workspace' || (named && !oneFile) ? undefined : held[0];
   if (sameType) {
     const article = /^[aeiou]/.test(type) ? 'an' : 'a';
     console.error(chalk.red(`Error: This workspace already has ${article} ${type} document: ${basename(sameType.path)}`));
@@ -203,7 +186,7 @@ function addDocument(
   }
 
   // Create template - prefer commented template for better analyst guidance
-  const content = createCommentedTemplate(type, name || baseName);
+  const content = createCommentedTemplate(type, (named && name) || baseName || type);
 
   // Write file
   mkdirSync(dir, { recursive: true });

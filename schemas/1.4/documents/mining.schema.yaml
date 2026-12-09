@@ -38,7 +38,7 @@ x-ubml-cli:
   categoryDisplayName: "Advanced"
   workflowOrder: 14
   shortDescription: "Configure process mining data sources and mappings."
-  defaultFilename: "event-log"
+  defaultFilename: "mining"
   detectBy:
     - miningSources
   gettingStarted:

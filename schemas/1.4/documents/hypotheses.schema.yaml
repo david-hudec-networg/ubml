@@ -39,7 +39,7 @@ x-ubml-cli:
   categoryDisplayName: "Analysis & Planning"
   workflowOrder: 8
   shortDescription: "Define hypothesis trees for structured problem framing."
-  defaultFilename: "solution"
+  defaultFilename: "hypotheses"
   detectBy:
     - hypothesisTrees
   gettingStarted:
