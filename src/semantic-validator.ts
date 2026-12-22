@@ -8,6 +8,7 @@
 import { isValidId, REFERENCE_FIELDS, type DocumentType, getIdPrefix } from './metadata.js';
 import type { UBMLDocument } from './parser.js';
 import { validateLinkScope } from './link-validator.js';
+import { validateRelationshipTypes } from './relationship-validator.js';
 import { validateUseCases } from './usecase-validator.js';
 import { levenshteinDistance } from './utils/index.js';
 
@@ -386,6 +387,8 @@ export function validateDocuments(
   warnings.push(...usecases.warnings);
 
   warnings.push(...validateLinkScope(documents));
+
+  warnings.push(...validateRelationshipTypes(documents));
 
   // Check for unused IDs (warning only)
   if (!options.suppressUnusedWarnings) {
