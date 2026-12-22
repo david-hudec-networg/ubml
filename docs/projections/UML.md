@@ -57,6 +57,7 @@ UBML maps to **four UML diagram types**, each projecting a different facet of th
 | Relationship (`one-to-one`) | Association `1..1` | |
 | Relationship (`one-to-many`) | Association `1..*` | |
 | Relationship (`many-to-one`) | Association `*..1` | |
+| Relationship without a `type` | Association without multiplicities | The cardinality is not known yet |
 | Relationship (`many-to-many`) | Association `*`..`*` | |
 | Document | Class «document» | Stereotyped class |
 | Entity.lifecycle | *(note)* | State list as note attachment |

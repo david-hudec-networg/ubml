@@ -42,16 +42,20 @@ $defs:
             target: EN00002
             type: one-to-many
             description: "Order contains multiple line items"
+      
+      Leave `type` out while you know that two entities are connected but not
+      how many of one relate to how many of the other. `ubml validate` warns
+      about the relationship until its type is set.
     type: object
     additionalProperties: false
-    required: [target, type]
+    required: [target]
     properties:
       target:
         description: "Target entity ID."
         $ref: "../defs/refs.defs.yaml#/$defs/EntityRef"
       
       type:
-        description: "Cardinality of the relationship."
+        description: "Cardinality of the relationship. Left out while it is not known yet."
         type: string
         enum: [one-to-one, one-to-many, many-to-one, many-to-many]
         x-ubml:
